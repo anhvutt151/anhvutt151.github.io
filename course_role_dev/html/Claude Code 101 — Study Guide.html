@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="vi" data-lang="both" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude Code 101 — Study Guide / Tài liệu ôn tập</title>
+<script>
+(function(){var s={},r=document.documentElement;try{s=JSON.parse(localStorage.getItem('claude-code-101-study'))||{}}catch(e){}
+r.dataset.theme=s.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+if(/^(en|vi|both)$/.test(s.lang))r.dataset.lang=s.lang})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:ital,wght@0,400;0,700;1,400&amp;family=Playwrite+VN:wght@100..400&amp;display=swap" rel="stylesheet">
+<style>
+:root{
+  --page:#fbfcfa;--ink:#20302b;--vi:#45328f;--soft:#566760;--rule:#cdd1ea;--tint:#f0f3f0;
+  --board:#1e4b3e;--chalk:#f4f6ec;--hl:#ffd75e;--hl-ink:#2b2506;--link:#14644d;--margin:#e39a9a;
+  --text:Andika,"Segoe UI",system-ui,sans-serif;
+  --pen:"Playwrite VN",Andika,"Segoe Script",cursive;
+  --mono:ui-monospace,"Cascadia Code",Consolas,Menlo,monospace;
+  color-scheme:light
+}
+[data-theme=dark]{
+  --page:#14231e;--ink:#e2eae3;--vi:#cdc3f5;--soft:#a3b5ac;--rule:#3b4a5c;--tint:#1c2f29;
+  --board:#1f4a3d;--link:#8fd6b8;--margin:#8c5558;
+  color-scheme:dark
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:60px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:400 1.0625rem/1.65 var(--text)}
+a{color:var(--link);text-underline-offset:.18em}
+:focus-visible{outline:3px solid var(--hl);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+button{font:inherit;color:inherit;cursor:pointer}
+code{font:.88em/1.5 var(--mono);background:var(--tint);padding:.1em .32em;border-radius:3px;overflow-wrap:anywhere}
+pre{margin:1.25rem 0;padding:1rem 1.15rem;background:var(--tint);border-left:3px solid var(--board);overflow-x:auto;max-width:54rem}
+pre code{background:none;padding:0;font-size:.875rem;line-height:1.6;overflow-wrap:normal}
+.skip{position:absolute;left:-999px}
+.skip:focus{left:1rem;top:1rem;z-index:20;background:var(--hl);color:var(--hl-ink);padding:.5rem 1rem}
+
+/* Language switch. A side is hidden only where its counterpart exists. */
+[data-lang=en] .pair>.vi,[data-lang=vi] .pair>.en{display:none}
+[data-lang=en] .ui-vi,:root:not([data-lang=en]) .ui-en{display:none}
+
+/* Top bar */
+.bar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:.75rem;min-height:60px;padding:.5rem clamp(1rem,3vw,2rem);background:var(--board);color:var(--chalk)}
+.bar .name{margin-right:auto;color:inherit;text-decoration:none;font-weight:700;white-space:nowrap}
+.bar button{min-height:40px;padding:0 .8rem;background:none;border:1px solid rgb(244 246 236/.45);border-radius:4px}
+.bar button:hover{border-color:var(--chalk)}
+.seg{display:flex}
+.seg button{border-radius:0;margin-left:-1px}
+.seg button:first-child{border-radius:4px 0 0 4px}
+.seg button:last-child{border-radius:0 4px 4px 0}
+.seg button[aria-pressed=true]{background:var(--chalk);color:#1e4b3e;font-weight:700}
+#menu{display:none}
+
+/* Board */
+.board{background:var(--board);color:var(--chalk);padding:clamp(1.5rem,4vw,3.25rem) clamp(1rem,3vw,2rem) clamp(2rem,4vw,3rem)}
+.board>div{max-width:74rem;margin:auto}
+h1{margin:0;font:400 clamp(2.1rem,6.4vw,4.75rem)/1.75 var(--pen)}
+h1 .pair{display:flex;flex-wrap:wrap;gap:0 2rem;font-size:max(.34em,1.3rem);line-height:2}
+h1 .vi{color:var(--hl)}
+.map{margin:1.75rem 0 0;line-height:0}
+.map a{color:inherit;text-decoration:none;margin-right:12px}
+.map b{display:inline-block;font:700 .875rem/22px var(--text);margin-right:5px;vertical-align:top}
+.map i{display:inline-block;width:16px;height:16px;margin:3px 3px 3px 0;border:1px solid rgb(244 246 236/.5);vertical-align:top;transition:background-color .3s,border-color .3s}
+.map a:hover i{border-color:var(--chalk);background:rgb(244 246 236/.22)}
+.map .on,.map a:hover .on{background:var(--hl);border-color:var(--hl)}
+.map .again{background:linear-gradient(135deg,var(--hl) 50%,transparent 50%);border-color:var(--hl)}
+.tally{margin:1rem 0 0;max-width:62ch}
+
+/* Frame */
+.frame{display:grid;grid-template-columns:17rem minmax(0,1fr);gap:clamp(2rem,4vw,4rem);max-width:78rem;margin:auto;padding:0 clamp(1rem,3vw,2rem)}
+.toc{position:sticky;top:60px;align-self:start;max-height:calc(100vh - 60px);overflow-y:auto;scrollbar-width:thin;padding:2rem .5rem 2rem 0;font-size:.9375rem;line-height:1.4}
+.toc p{margin:1.25rem 0 .3rem;color:var(--soft)}
+.toc p:first-child{margin-top:0}
+.toc ul{list-style:none;margin:0;padding:0}
+.toc a{display:grid;grid-template-columns:1.1rem 1fr;gap:.55rem;padding:.4rem .5rem;color:var(--ink);text-decoration:none;border-radius:4px}
+.toc a:hover{background:var(--tint)}
+.toc a[aria-current]{background:var(--tint);font-weight:700}
+.toc .box{width:14px;height:14px;margin-top:.2em;border:1px solid var(--soft)}
+.toc .done .box{background:var(--hl);border-color:#a47b00}
+.toc .plain .box{visibility:hidden}
+.toc .pair>*{display:block}
+.toc .pair>.vi{color:var(--vi);font-weight:400}
+main{min-width:0;padding:2rem 0 5rem}
+section{padding-top:3.5rem}
+h2{margin:0 0 1.5rem;font-size:clamp(1.6rem,3.4vw,2.15rem);line-height:1.25;text-wrap:balance}
+h2:has(>.no),.toc .t:has(>.no){display:flex;gap:.4em}
+h2 .pair>*{display:block}
+h2 .vi{font:400 .62em/2.1 var(--pen);color:var(--vi)}
+h3{margin:2.5rem 0 .9rem;font-size:1.25rem;line-height:1.4}
+h3 .pair{display:flex;flex-wrap:wrap;gap:0 .9rem}
+h3 .vi,.lead .vi{color:var(--vi);font-weight:400}
+.lead{margin:2rem 0 .5rem;font-weight:700}
+.lead .pair{display:flex;flex-wrap:wrap;gap:0 .9rem}
+p{max-width:70ch}
+p[lang=vi]{color:var(--vi)}
+
+/* Facing columns: print on the left, ink on the right */
+div.pair{display:grid;grid-template-columns:1fr 1fr;max-width:58rem}
+div.pair>.en{padding:.5rem 1.5rem .5rem 0}
+div.pair>.vi{padding:.5rem 0 .5rem 1.5rem;border-left:1px solid var(--margin);color:var(--vi)}
+div.pair>.tag{grid-column:1/-1;font-size:.875rem;color:var(--soft);margin-bottom:-.5rem;padding-top:.5rem}
+[data-lang=en] div.pair,[data-lang=vi] div.pair{display:block;max-width:70ch}
+[data-lang=en] div.pair>.en,[data-lang=vi] div.pair>.vi{padding-inline:0;border:0}
+
+blockquote{margin:1.25rem 0;padding:.75rem 1.15rem;background:var(--tint);max-width:58rem}
+blockquote p{margin:.35rem 0;max-width:80ch}
+.recap{margin:2.5rem 0 0;padding-top:.25rem}
+.recap h3{display:inline-block;margin:0 0 .4rem;padding:0 .5rem;background:var(--hl);color:var(--hl-ink)}
+
+table{width:100%;max-width:58rem;margin:1.25rem 0;border-collapse:collapse;font-size:1rem;line-height:1.55}
+th,td{padding:.65rem 1rem .65rem 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
+th{color:var(--soft);font-weight:400;border-bottom:2px solid var(--rule)}
+td.vi,td .vi{color:var(--vi)}
+td .pair>*{display:block}
+td:first-child{min-width:5.5rem}
+.check{display:inline-flex;align-items:center;gap:.5rem;min-height:28px;cursor:pointer}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--board);margin:0}
+
+/* Notes on ô ly paper */
+.desk{margin-top:2rem;max-width:58rem}
+.desk label{display:block;margin-bottom:.4rem;font-weight:700}
+.desk textarea{display:block;width:100%;min-height:128px;padding:0 16px;resize:vertical;color:var(--vi);font:400 1.0625rem/32px var(--text);border:1px solid var(--rule);border-radius:0;
+  background:linear-gradient(var(--rule) 1px,transparent 1px) 0 -1px/100% 32px local,linear-gradient(90deg,var(--rule) 1px,transparent 1px) -1px 0/32px 100% local,var(--page)}
+.desk textarea::placeholder{color:var(--soft);opacity:1}
+.btn{min-height:44px;padding:.4rem 1.1rem;background:none;border:2px solid var(--link);border-radius:4px;color:var(--link);font-weight:700}
+.btn:hover{background:var(--tint)}
+.btn[aria-pressed=true]{background:var(--hl);border-color:var(--hl);color:var(--hl-ink)}
+.desk .btn{margin-top:1rem}
+.desk .btn[aria-pressed=true]::before{content:"✓ " / ""}
+
+/* Self-test */
+.q{padding:1.1rem 0;border-bottom:1px solid var(--rule);max-width:58rem}
+.ask{display:grid;grid-template-columns:2.2rem 1fr;font-weight:700}
+.ask .pair>*,.ans .pair>*{display:block}
+.ask .vi{font-weight:400;color:var(--vi)}
+.ans .vi{color:var(--vi)}
+.q details{margin:.4rem 0 0 2.2rem}
+.q summary{display:inline-block;min-height:36px;padding:.3rem 0;color:var(--link);cursor:pointer;text-decoration:underline;text-underline-offset:.18em}
+.q details[open] .ans{margin:.25rem 0 .9rem}
+.grade{display:flex;flex-wrap:wrap;gap:.6rem}
+.grade .btn{font-weight:400}
+.grade .btn[aria-pressed=true]{font-weight:700}
+#redo{margin-top:1.5rem}
+#nosave{margin:0;padding:.6rem 1rem;max-width:none;background:var(--hl);color:var(--hl-ink);text-align:center}
+
+@media(max-width:960px){
+  #menu{display:block}
+  .frame{display:block}
+  .toc{display:none;position:fixed;inset:60px 0 0;z-index:9;max-height:none;padding:1.25rem 1rem 3rem;background:var(--page);font-size:1rem}
+  .toc.open{display:block}
+}
+@media(max-width:640px){
+  .bar{gap:.5rem}
+  .bar .name{display:none}
+  .bar .seg{margin-left:auto}
+  .bar button{padding:0 .65rem}
+  div.pair{display:block}
+  div.pair>.en{padding:.5rem 0 .15rem}
+  div.pair>.vi{padding:.1rem 0 .7rem;border:0}
+  /* Tables with both languages become one block per row */
+  .two,.two tbody,.two tr,.two td{display:block}
+  .two thead{display:none}
+  .two tr{padding:.75rem 0;border-bottom:1px solid var(--rule)}
+  .two td{padding:.1rem 0;border:0}
+  th,td{padding-right:.7rem}
+  .q details{margin-left:0}
+}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+@media print{.bar,.toc,.desk,.grade,.map,#redo{display:none}.frame{display:block}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main"><span class="ui-vi" lang="vi">Tới nội dung</span><span class="ui-en" lang="en">Skip to content</span></a>
+<header class="bar">
+<button type="button" id="menu" aria-expanded="false" aria-controls="toc"><span class="ui-vi" lang="vi">Mục lục</span><span class="ui-en" lang="en">Contents</span></button>
+<a class="name" href="#top">Claude Code 101</a>
+<div class="seg" role="group" aria-label="Ngôn ngữ / Language">
+<button type="button" data-set-lang="en" aria-pressed="false">EN</button><button type="button" data-set-lang="vi" aria-pressed="false">VI</button><button type="button" data-set-lang="both" aria-pressed="true"><span class="ui-vi" lang="vi">Cả hai</span><span class="ui-en" lang="en">Both</span></button>
+</div>
+<button type="button" id="theme"><span class="ui-vi" lang="vi">Sáng/tối</span><span class="ui-en" lang="en">Light/dark</span></button>
+</header>
+<p id="nosave" role="status" hidden><span class="ui-vi" lang="vi">Trình duyệt đang chặn lưu dữ liệu. Tiến độ sẽ mất khi bạn đóng trang.</span><span class="ui-en" lang="en">Your browser is blocking storage. Progress will be lost when you close this page.</span></p>
+<div class="board" id="top"><div>
+<h1>Claude Code 101 <span class="pair"><span class="en" lang="en">Study Guide</span> <span class="vi" lang="vi">Tài liệu ôn tập</span></span></h1>
+<nav class="map" aria-label="Bản đồ tiến độ / Progress map"><a href="#ch-1" title="What is Claude Code?" aria-label="1. What is Claude Code?"><b>1</b><i data-c="ch-1"></i><i data-c="ch-1"></i><i data-c="ch-1"></i><i data-c="ch-1"></i><i data-c="ch-1"></i><i data-c="ch-1"></i><i data-c="ch-1"></i><i data-c="ch-1"></i><i data-c="ch-1"></i><i data-c="ch-1"></i><i data-c="ch-1"></i><i data-c="ch-1"></i></a> <a href="#ch-2" title="How Claude Code works" aria-label="2. How Claude Code works"><b>2</b><i data-c="ch-2"></i><i data-c="ch-2"></i><i data-c="ch-2"></i><i data-c="ch-2"></i><i data-c="ch-2"></i><i data-c="ch-2"></i><i data-c="ch-2"></i><i data-c="ch-2"></i><i data-c="ch-2"></i><i data-c="ch-2"></i><i data-c="ch-2"></i></a> <a href="#ch-3" title="Installing Claude Code" aria-label="3. Installing Claude Code"><b>3</b><i data-c="ch-3"></i><i data-c="ch-3"></i><i data-c="ch-3"></i><i data-c="ch-3"></i><i data-c="ch-3"></i><i data-c="ch-3"></i><i data-c="ch-3"></i><i data-c="ch-3"></i><i data-c="ch-3"></i><i data-c="ch-3"></i><i data-c="ch-3"></i><i data-c="ch-3"></i><i data-c="ch-3"></i></a> <a href="#ch-4" title="Your first prompt" aria-label="4. Your first prompt"><b>4</b><i data-c="ch-4"></i><i data-c="ch-4"></i><i data-c="ch-4"></i><i data-c="ch-4"></i><i data-c="ch-4"></i><i data-c="ch-4"></i></a> <a href="#ch-5" title="Explore → Plan → Code → Commit" aria-label="5. Explore → Plan → Code → Commit"><b>5</b><i data-c="ch-5"></i><i data-c="ch-5"></i><i data-c="ch-5"></i><i data-c="ch-5"></i><i data-c="ch-5"></i><i data-c="ch-5"></i><i data-c="ch-5"></i><i data-c="ch-5"></i><i data-c="ch-5"></i><i data-c="ch-5"></i><i data-c="ch-5"></i><i data-c="ch-5"></i><i data-c="ch-5"></i><i data-c="ch-5"></i></a> <a href="#ch-6" title="Context management" aria-label="6. Context management"><b>6</b><i data-c="ch-6"></i><i data-c="ch-6"></i><i data-c="ch-6"></i><i data-c="ch-6"></i><i data-c="ch-6"></i><i data-c="ch-6"></i><i data-c="ch-6"></i><i data-c="ch-6"></i><i data-c="ch-6"></i><i data-c="ch-6"></i><i data-c="ch-6"></i><i data-c="ch-6"></i></a> <a href="#ch-7" title="Code review" aria-label="7. Code review"><b>7</b><i data-c="ch-7"></i><i data-c="ch-7"></i><i data-c="ch-7"></i><i data-c="ch-7"></i><i data-c="ch-7"></i><i data-c="ch-7"></i><i data-c="ch-7"></i><i data-c="ch-7"></i><i data-c="ch-7"></i><i data-c="ch-7"></i><i data-c="ch-7"></i><i data-c="ch-7"></i><i data-c="ch-7"></i><i data-c="ch-7"></i><i data-c="ch-7"></i><i data-c="ch-7"></i><i data-c="ch-7"></i><i data-c="ch-7"></i><i data-c="ch-7"></i><i data-c="ch-7"></i><i data-c="ch-7"></i><i data-c="ch-7"></i></a> <a href="#ch-8" title="The CLAUDE.md file" aria-label="8. The CLAUDE.md file"><b>8</b><i data-c="ch-8"></i><i data-c="ch-8"></i><i data-c="ch-8"></i><i data-c="ch-8"></i><i data-c="ch-8"></i><i data-c="ch-8"></i><i data-c="ch-8"></i><i data-c="ch-8"></i><i data-c="ch-8"></i></a> <a href="#ch-9" title="Subagents" aria-label="9. Subagents"><b>9</b><i data-c="ch-9"></i><i data-c="ch-9"></i><i data-c="ch-9"></i><i data-c="ch-9"></i><i data-c="ch-9"></i><i data-c="ch-9"></i><i data-c="ch-9"></i><i data-c="ch-9"></i><i data-c="ch-9"></i><i data-c="ch-9"></i><i data-c="ch-9"></i><i data-c="ch-9"></i><i data-c="ch-9"></i><i data-c="ch-9"></i></a> <a href="#ch-10" title="Skills" aria-label="10. Skills"><b>10</b><i data-c="ch-10"></i><i data-c="ch-10"></i><i data-c="ch-10"></i><i data-c="ch-10"></i><i data-c="ch-10"></i><i data-c="ch-10"></i><i data-c="ch-10"></i><i data-c="ch-10"></i><i data-c="ch-10"></i><i data-c="ch-10"></i><i data-c="ch-10"></i><i data-c="ch-10"></i><i data-c="ch-10"></i><i data-c="ch-10"></i></a> <a href="#ch-11" title="MCP" aria-label="11. MCP"><b>11</b><i data-c="ch-11"></i><i data-c="ch-11"></i><i data-c="ch-11"></i><i data-c="ch-11"></i><i data-c="ch-11"></i><i data-c="ch-11"></i><i data-c="ch-11"></i><i data-c="ch-11"></i><i data-c="ch-11"></i><i data-c="ch-11"></i><i data-c="ch-11"></i><i data-c="ch-11"></i></a> <a href="#ch-12" title="Hooks" aria-label="12. Hooks"><b>12</b><i data-c="ch-12"></i><i data-c="ch-12"></i><i data-c="ch-12"></i><i data-c="ch-12"></i><i data-c="ch-12"></i><i data-c="ch-12"></i><i data-c="ch-12"></i><i data-c="ch-12"></i><i data-c="ch-12"></i><i data-c="ch-12"></i><i data-c="ch-12"></i><i data-c="ch-12"></i><i data-c="ch-12"></i><i data-c="ch-12"></i><i data-c="ch-12"></i><i data-c="ch-12"></i></a> <a href="#selftest"><b>Self-test</b><i data-q="1"></i><i data-q="2"></i><i data-q="3"></i><i data-q="4"></i><i data-q="5"></i><i data-q="6"></i><i data-q="7"></i><i data-q="8"></i><i data-q="9"></i><i data-q="10"></i><i data-q="11"></i><i data-q="12"></i><i data-q="13"></i><i data-q="14"></i><i data-q="15"></i><i data-q="16"></i><i data-q="17"></i><i data-q="18"></i><i data-q="19"></i><i data-q="20"></i><i data-q="21"></i><i data-q="22"></i><i data-q="23"></i><i data-q="24"></i><i data-q="25"></i></a> <a href="#practice"><b>Practice</b><i data-t="1"></i><i data-t="2"></i><i data-t="3"></i><i data-t="4"></i><i data-t="5"></i><i data-t="6"></i><i data-t="7"></i></a></nav>
+<p class="tally"><span class="ui-vi" lang="vi">Mỗi ô là một cặp câu, một dòng bảng hoặc một câu hỏi. Đã học <b data-n="ch">0</b>/12 bài, nhớ <b data-n="q">0</b>/25 câu, làm <b data-n="t">0</b>/7 bài thực hành.</span><span class="ui-en" lang="en">Each square is a sentence pair, a table row or a question. Learned <b data-n="ch">0</b>/12 chapters, <b data-n="q">0</b>/25 questions, <b data-n="t">0</b>/7 practice tasks.</span></p>
+</div></div>
+<div class="frame">
+<nav class="toc" id="toc" aria-label="Mục lục / Contents">
+<ul><li><a href="#muc-luc" class="plain"><span class="box"></span><span class="t">Mục lục</span></a></li><li><a href="#overview" class="plain"><span class="box"></span><span class="t"><span class="pair"><span class="en" lang="en">Course overview</span> <span class="vi" lang="vi">Tổng quan khóa học</span></span></span></a></li></ul>
+<p><span class="ui-vi" lang="vi">Claude Code là gì</span><span class="ui-en" lang="en">What is Claude Code?</span></p><ul><li><a href="#ch-1" data-ch="ch-1"><span class="box" role="img" aria-label="Chưa học"></span><span class="t"><span class="no">1.</span> <span><span class="pair"><span class="en" lang="en">What is Claude Code?</span> <span class="vi" lang="vi">Claude Code là gì?</span></span></span></span></a></li><li><a href="#ch-2" data-ch="ch-2"><span class="box" role="img" aria-label="Chưa học"></span><span class="t"><span class="no">2.</span> <span><span class="pair"><span class="en" lang="en">How Claude Code works</span> <span class="vi" lang="vi">Cách Claude Code hoạt động</span></span></span></span></a></li></ul>
+<p><span class="ui-vi" lang="vi">Prompt đầu tiên</span><span class="ui-en" lang="en">Your first prompt</span></p><ul><li><a href="#ch-3" data-ch="ch-3"><span class="box" role="img" aria-label="Chưa học"></span><span class="t"><span class="no">3.</span> <span><span class="pair"><span class="en" lang="en">Installing Claude Code</span> <span class="vi" lang="vi">Cài đặt</span></span></span></span></a></li><li><a href="#ch-4" data-ch="ch-4"><span class="box" role="img" aria-label="Chưa học"></span><span class="t"><span class="no">4.</span> <span><span class="pair"><span class="en" lang="en">Your first prompt</span> <span class="vi" lang="vi">Prompt đầu tiên</span></span></span></span></a></li></ul>
+<p><span class="ui-vi" lang="vi">Quy trình hằng ngày</span><span class="ui-en" lang="en">Daily workflows</span></p><ul><li><a href="#ch-5" data-ch="ch-5"><span class="box" role="img" aria-label="Chưa học"></span><span class="t"><span class="no">5.</span> <span><span class="pair"><span class="en" lang="en">Explore → Plan → Code → Commit</span> <span class="vi" lang="vi">Quy trình 4 bước</span></span></span></span></a></li><li><a href="#ch-6" data-ch="ch-6"><span class="box" role="img" aria-label="Chưa học"></span><span class="t"><span class="no">6.</span> <span><span class="pair"><span class="en" lang="en">Context management</span> <span class="vi" lang="vi">Quản lý ngữ cảnh</span></span></span></span></a></li><li><a href="#ch-7" data-ch="ch-7"><span class="box" role="img" aria-label="Chưa học"></span><span class="t"><span class="no">7.</span> <span><span class="pair"><span class="en" lang="en">Code review</span> <span class="vi" lang="vi">Review code</span></span></span></span></a></li></ul>
+<p><span class="ui-vi" lang="vi">Tùy biến</span><span class="ui-en" lang="en">Customizing Claude Code</span></p><ul><li><a href="#ch-8" data-ch="ch-8"><span class="box" role="img" aria-label="Chưa học"></span><span class="t"><span class="no">8.</span> <span><span class="pair"><span class="en" lang="en">The CLAUDE.md file</span> <span class="vi" lang="vi">File CLAUDE.md</span></span></span></span></a></li><li><a href="#ch-9" data-ch="ch-9"><span class="box" role="img" aria-label="Chưa học"></span><span class="t"><span class="no">9.</span> <span><span class="pair"><span class="en" lang="en">Subagents</span> <span class="vi" lang="vi">Agent phụ</span></span></span></span></a></li><li><a href="#ch-10" data-ch="ch-10"><span class="box" role="img" aria-label="Chưa học"></span><span class="t"><span class="no">10.</span> <span><span class="pair"><span class="en" lang="en">Skills</span> <span class="vi" lang="vi">Kỹ năng</span></span></span></span></a></li><li><a href="#ch-11" data-ch="ch-11"><span class="box" role="img" aria-label="Chưa học"></span><span class="t"><span class="no">11.</span> <span>MCP — Model Context Protocol</span></span></a></li><li><a href="#ch-12" data-ch="ch-12"><span class="box" role="img" aria-label="Chưa học"></span><span class="t"><span class="no">12.</span> <span><span class="pair"><span class="en" lang="en">Hooks</span> <span class="vi" lang="vi">Móc sự kiện</span></span></span></span></a></li></ul>
+<p><span class="ui-vi" lang="vi">Phụ lục</span><span class="ui-en" lang="en">Appendix</span></p><ul><li><a href="#cheatsheet" class="plain"><span class="box"></span><span class="t"><span class="pair"><span class="en" lang="en">Cheat sheet</span> <span class="vi" lang="vi">Lệnh và phím tắt</span></span></span></a></li><li><a href="#pairs" class="plain"><span class="box"></span><span class="t"><span class="pair"><span class="en" lang="en">Confusing pairs</span> <span class="vi" lang="vi">Các cặp dễ nhầm</span></span></span></a></li><li><a href="#glossary" class="plain"><span class="box"></span><span class="t"><span class="pair"><span class="en" lang="en">Glossary</span> <span class="vi" lang="vi">Bảng thuật ngữ</span></span></span></a></li><li><a href="#selftest" class="plain"><span class="box"></span><span class="t"><span class="pair"><span class="en" lang="en">Self-test</span> <span class="vi" lang="vi">Câu hỏi tự kiểm tra</span></span></span></a></li><li><a href="#practice" class="plain"><span class="box"></span><span class="t"><span class="pair"><span class="en" lang="en">Practice tasks</span> <span class="vi" lang="vi">Bài thực hành</span></span></span></a></li><li><a href="#corrections" class="plain"><span class="box"></span><span class="t"><span class="pair"><span class="en" lang="en">Video corrections</span> <span class="vi" lang="vi">Đính chính so với video</span></span></span></a></li><li><a href="#next-steps" class="plain"><span class="box"></span><span class="t"><span class="pair"><span class="en" lang="en">Next steps</span> <span class="vi" lang="vi">Học tiếp</span></span></span></a></li></ul>
+</nav>
+<main id="main">
+<blockquote><p lang="vi">Nguồn / Source: khóa học <strong><a href="https://academy.claude.com/courses/claude-code-101">Claude Code 101</a></strong> (Claude Academy), đối chiếu lại ngày 2027-01-01.</p><p lang="vi"><strong>EN</strong> là tóm tắt cô đọng nội dung khóa học, giữ nguyên thuật ngữ và lệnh (không phải bản chép nguyên văn). <strong>VI</strong> là bản dịch và giải thích.</p><p lang="vi">Ghi chú dựa trên phần chữ của trang bài học và transcript video trên Claude Academy. Chỗ video đã cũ thì theo phần đính chính. Chỗ ghi <em>(bổ sung)</em> là kiến thức ngoài bài học.</p><p lang="vi">Ví dụ minh họa và câu hỏi tự kiểm tra là tự soạn, <strong>không phải</strong> quiz của khóa học.</p></blockquote>
+<p class="lead"><span class="pair"><span class="en" lang="en">How to study</span> <span class="vi" lang="vi">Cách ôn tập gợi ý</span></span></p>
+<table role="table" class="two"><thead role="rowgroup"><tr role="row" class="pair"><th role="columnheader" scope="col">Vòng</th><th role="columnheader" scope="col" class="en" lang="en">EN</th><th role="columnheader" scope="col" class="vi" lang="vi">VI</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row" class="pair"><td role="cell">1</td><td role="cell" class="en" lang="en">Read each EN line, cover the VI line and translate it yourself</td><td role="cell" class="vi" lang="vi">Đọc câu EN, che dòng VI và tự dịch</td></tr>
+<tr role="row" class="pair"><td role="cell">2</td><td role="cell" class="en" lang="en">Say each Recap aloud without looking</td><td role="cell" class="vi" lang="vi">Đọc thuộc Recap mà không nhìn</td></tr>
+<tr role="row" class="pair"><td role="cell">3</td><td role="cell" class="en" lang="en">Do the <a href="#selftest">self-test</a> before opening the answers</td><td role="cell" class="vi" lang="vi">Làm câu tự kiểm tra trước khi mở đáp án</td></tr>
+<tr role="row" class="pair"><td role="cell">4</td><td role="cell" class="en" lang="en">Drill the <a href="#pairs">confusing pairs</a> and do the <a href="#practice">practice tasks</a></td><td role="cell" class="vi" lang="vi">Ôn các cặp dễ nhầm và làm bài thực hành</td></tr>
+</tbody></table>
+<section id="muc-luc" aria-labelledby="h-muc-luc">
+<h2 id="h-muc-luc">Mục lục</h2>
+<table role="table"><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Phần / Section</th><th role="columnheader" scope="col">Bài / Lesson</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell"><span class="pair"><span class="en" lang="en"><strong>1. What is Claude Code?</strong></span> <span class="vi" lang="vi">Claude Code là gì</span></span></td><td role="cell"><a href="#ch-1">1. What is Claude Code?</a> · <a href="#ch-2">2. How Claude Code works</a></td></tr>
+<tr role="row"><td role="cell"><span class="pair"><span class="en" lang="en"><strong>2. Your first prompt</strong></span> <span class="vi" lang="vi">Prompt đầu tiên</span></span></td><td role="cell"><a href="#ch-3">3. Installing Claude Code</a> · <a href="#ch-4">4. Your first prompt</a></td></tr>
+<tr role="row"><td role="cell"><span class="pair"><span class="en" lang="en"><strong>3. Daily workflows</strong></span> <span class="vi" lang="vi">Quy trình hằng ngày</span></span></td><td role="cell"><a href="#ch-5">5. Explore → Plan → Code → Commit</a> · <a href="#ch-6">6. Context management</a> · <a href="#ch-7">7. Code review</a></td></tr>
+<tr role="row"><td role="cell"><span class="pair"><span class="en" lang="en"><strong>4. Customizing Claude Code</strong></span> <span class="vi" lang="vi">Tùy biến</span></span></td><td role="cell"><a href="#ch-8">8. CLAUDE.md</a> · <a href="#ch-9">9. Subagents</a> · <a href="#ch-10">10. Skills</a> · <a href="#ch-11">11. MCP</a> · <a href="#ch-12">12. Hooks</a></td></tr>
+<tr role="row"><td role="cell">Phụ lục / Appendix</td><td role="cell"><a href="#cheatsheet">Cheat sheet</a> · <a href="#pairs">Dễ nhầm</a> · <a href="#glossary">Glossary</a> · <a href="#selftest">Self-test</a> · <a href="#practice">Thực hành</a> · <a href="#corrections">Đính chính video</a></td></tr>
+</tbody></table>
+<p class="lead"><span class="pair"><span class="en" lang="en">The course storyline:</span> <span class="vi" lang="vi">Mạch của khóa học</span></span></p>
+<p lang="vi"><code>agent là gì</code> → <code>agentic loop</code> → <code>cài đặt</code> → <code>permission modes</code> → <code>workflow 4 bước</code> → <code>quản lý context</code> → <code>review</code> → <code>CLAUDE.md / subagents / skills / MCP / hooks</code></p>
+</section>
+<section id="overview" aria-labelledby="h-overview">
+<h2 id="h-overview"><span class="pair"><span class="en" lang="en">Course overview</span> <span class="vi" lang="vi">Tổng quan khóa học</span></span></h2>
+<div class="pair"><div class="en" lang="en">For developers who are new to software engineering, or experienced engineers who haven't tried AI coding agents yet.</div><div class="vi" lang="vi">Dành cho người mới vào nghề lập trình, hoặc kỹ sư đã có kinh nghiệm nhưng chưa dùng AI coding agent.</div></div>
+<div class="pair"><div class="en" lang="en">Prerequisites: basic familiarity with a code editor and the command line, plus a paid Claude plan or an API key.</div><div class="vi" lang="vi">Yêu cầu: biết cơ bản về trình soạn code và dòng lệnh, có gói Claude trả phí hoặc API key.</div></div>
+<div class="pair"><div class="en" lang="en">Goals: understand agents, install Claude Code, follow a solid workflow, manage context, and customize it (CLAUDE.md, subagents, MCP, hooks).</div><div class="vi" lang="vi">Mục tiêu: hiểu agent, cài Claude Code, làm theo quy trình bài bản, quản lý context và tùy biến công cụ.</div></div>
+</section>
+<section id="ch-1" class="chapter" aria-labelledby="h-ch-1">
+<h2 id="h-ch-1"><span class="no">1.</span> <span><span class="pair"><span class="en" lang="en">What is Claude Code?</span> <span class="vi" lang="vi">Claude Code là gì?</span></span></span></h2>
+<div class="pair"><div class="en" lang="en">Claude Code is an agentic coding tool: it understands your codebase, edits files, runs commands, and connects to your developer tools.</div><div class="vi" lang="vi">Claude Code là công cụ lập trình <strong>kiểu agent</strong>: hiểu codebase, sửa file, chạy lệnh và kết nối với công cụ lập trình bạn đang dùng.</div></div>
+<div class="pair"><div class="en" lang="en">Available in the terminal, VS Code, JetBrains IDEs, the Claude Desktop app, and on the web.</div><div class="vi" lang="vi">Dùng được trong terminal, VS Code, IDE của JetBrains, app Claude Desktop và trên web.</div></div>
+<div class="pair"><div class="en" lang="en">Unlike Claude.ai, it has direct access to your files and terminal, so you don't copy-paste code back and forth.</div><div class="vi" lang="vi">Khác Claude.ai ở chỗ nó truy cập trực tiếp file và terminal. Bạn không phải copy-paste code qua lại, nó tự làm.</div></div>
+<div class="pair"><div class="en" lang="en">An AI Agent is software that interacts with its environment and takes actions to reach a goal, by running a large language model in a loop.</div><div class="vi" lang="vi"><strong>AI Agent</strong> là phần mềm tương tác với môi trường và hành động để đạt mục tiêu, bằng cách cho LLM chạy theo vòng lặp. Agent có thể dùng công cụ, dịch vụ ngoài, hoặc agent khác.</div></div>
+<h3><span class="pair"><span class="en" lang="en">What it can do</span> <span class="vi" lang="vi">Làm được gì</span></span></h3>
+<table role="table" class="two"><thead role="rowgroup"><tr role="row" class="pair"><th role="columnheader" scope="col" class="en" lang="en">EN</th><th role="columnheader" scope="col" class="vi" lang="vi">VI — giải thích</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row" class="pair"><td role="cell" class="en" lang="en"><strong>Read and understand</strong> the codebase</td><td role="cell" class="vi" lang="vi">Giải thích một tính năng, lần theo một bug</td></tr>
+<tr role="row" class="pair"><td role="cell" class="en" lang="en"><strong>Edit files</strong> across the project</td><td role="cell" class="vi" lang="vi">Refactor một hàm và cập nhật mọi nơi gọi nó</td></tr>
+<tr role="row" class="pair"><td role="cell" class="en" lang="en"><strong>Run terminal commands</strong></td><td role="cell" class="vi" lang="vi">Build, test, cài package, rồi dựa vào output để quyết định bước tiếp</td></tr>
+<tr role="row" class="pair"><td role="cell" class="en" lang="en"><strong>Search the web</strong></td><td role="cell" class="vi" lang="vi">Tra tài liệu, API reference mới nhất</td></tr>
+</tbody></table>
+<h3><span class="pair"><span class="en" lang="en">Three things to keep in mind</span> <span class="vi" lang="vi">Ba điều cần nhớ</span></span></h3>
+<div class="pair"><div class="en" lang="en"><strong>Context window</strong> is Claude's working memory. It is large but limited, so Claude searches strategically instead of loading the whole codebase.</div><div class="vi" lang="vi"><strong>Context window</strong> là &quot;trí nhớ làm việc&quot;. Lớn nhưng có hạn, nên Claude tìm kiếm có chọn lọc thay vì nạp cả codebase.</div></div>
+<div class="pair"><div class="en" lang="en"><strong>You control permissions</strong>: be hands-on (ask before changes) or hands-off (auto mode with a background safety check).</div><div class="vi" lang="vi"><strong>Bạn kiểm soát quyền</strong>: giám sát sát sao (hỏi trước khi sửa) hoặc để tự chạy (auto mode, có bộ kiểm tra an toàn chạy nền). Terminal và VS Code mặc định vào auto mode.</div></div>
+<div class="pair"><div class="en" lang="en"><strong>It can make mistakes</strong>: misread intent, add bugs, or over-engineer. Stay in the loop.</div><div class="vi" lang="vi"><strong>Nó có thể sai</strong>: hiểu nhầm ý, sinh bug, làm quá phức tạp. Hãy luôn theo dõi.</div></div>
+<div class="recap"><h3>Recap</h3>
+<div class="pair"><div class="en" lang="en">Claude Code reads your codebase, edits files, runs commands and connects to external tools. Remember three things: <strong>context, permissions, mistakes</strong>.</div><div class="vi" lang="vi">Claude Code đọc code, sửa file, chạy lệnh, nối công cụ ngoài. Ba từ khóa: <strong>context, quyền, sai sót</strong>.</div></div>
+</div>
+<div class="desk"><label for="note-ch-1"><span class="ui-vi" lang="vi">Ghi chú của bạn</span><span class="ui-en" lang="en">Your notes</span></label>
+<textarea id="note-ch-1" data-note="ch-1" rows="4"></textarea>
+<button class="btn" type="button" data-done="ch-1" aria-pressed="false"><span class="ui-vi" lang="vi">Đã học xong bài này</span><span class="ui-en" lang="en">Chapter learned</span></button></div>
+</section>
+<section id="ch-2" class="chapter" aria-labelledby="h-ch-2">
+<h2 id="h-ch-2"><span class="no">2.</span> <span><span class="pair"><span class="en" lang="en">How Claude Code works</span> <span class="vi" lang="vi">Cách Claude Code hoạt động</span></span></span></h2>
+<h3><span class="pair"><span class="en" lang="en">The agentic loop</span> <span class="vi" lang="vi">Vòng lặp agent</span></span></h3>
+<pre tabindex="0"><code>Prompt của bạn
+   ↓
+Gather context  (thu thập ngữ cảnh)
+   ↓
+Take action     (sửa file, chạy lệnh)
+   ↓
+Verify results  (kiểm chứng) ── chưa đạt → quay lại
+   ↓ đạt
+Xong, chờ prompt tiếp theo</code></pre>
+<div class="pair"><div class="en" lang="en">Claude gathers context, takes action, verifies the result, and repeats until the goal is met.</div><div class="vi" lang="vi">Claude thu thập ngữ cảnh, hành động, kiểm tra kết quả và lặp lại đến khi đạt yêu cầu.</div></div>
+<div class="pair"><div class="en" lang="en">You can add context, interrupt, or steer at any point in the loop.</div><div class="vi" lang="vi">Bạn có thể bổ sung thông tin, <strong>ngắt</strong> hoặc <strong>lái hướng</strong> bất cứ lúc nào.</div></div>
+<h3><span class="pair"><span class="en" lang="en">Context and tools</span> <span class="vi" lang="vi">Ngữ cảnh và công cụ</span></span></h3>
+<div class="pair"><div class="en" lang="en">The context window holds the conversation, file contents, command output, and more. Claude Code compacts it before it reaches the limit.</div><div class="vi" lang="vi">Context window chứa hội thoại, nội dung file, output lệnh... Claude Code <strong>compact</strong> (tóm tắt, lược bỏ) trước khi chạm giới hạn.</div></div>
+<div class="pair"><div class="en" lang="en">Tools are the backbone of agents: chat assistants only exchange text, while tools let Claude act.</div><div class="vi" lang="vi"><strong>Tools</strong> là xương sống của agent. Chatbot chỉ nhận và trả chữ, còn tools cho phép Claude hành động (đọc file, tìm web...). Claude dựa vào ngữ nghĩa để quyết định khi nào gọi tool.</div></div>
+<h3><span class="pair"><span class="en" lang="en">Permission modes</span> <span class="vi" lang="vi">Các chế độ quyền</span></span></h3>
+<table role="table" class="two"><thead role="rowgroup"><tr role="row" class="pair"><th role="columnheader" scope="col">Mode</th><th role="columnheader" scope="col" class="en" lang="en">EN</th><th role="columnheader" scope="col" class="vi" lang="vi">VI — giải thích</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row" class="pair"><td role="cell"><strong>Manual</strong></td><td role="cell" class="en" lang="en">Asks before editing or running commands, except built-in read-only ones</td><td role="cell" class="vi" lang="vi">Hỏi trước khi sửa file hoặc chạy lệnh, trừ lệnh chỉ đọc như <code>ls</code>, <code>git status</code></td></tr>
+<tr role="row" class="pair"><td role="cell"><strong>Accept edits</strong></td><td role="cell" class="en" lang="en">Auto-approves edits and common filesystem commands</td><td role="cell" class="vi" lang="vi">Tự sửa file và chạy <code>mkdir</code>, <code>cp</code>, <code>rm</code>; lệnh khác vẫn hỏi (trên máy bạn)</td></tr>
+<tr role="row" class="pair"><td role="cell"><strong>Plan</strong></td><td role="cell" class="en" lang="en">Explores and plans; told not to edit source. Where auto mode is available, classifier-approved commands run unprompted</td><td role="cell" class="vi" lang="vi">Đọc file, chạy lệnh khám phá, lập kế hoạch; được dặn không sửa mã nguồn. Nếu có auto mode, lệnh được bộ phân loại duyệt sẽ chạy không hỏi</td></tr>
+<tr role="row" class="pair"><td role="cell"><strong>Auto</strong></td><td role="cell" class="en" lang="en">No routine prompts; a classifier checks actions</td><td role="cell" class="vi" lang="vi">Không hỏi vặt; bộ phân loại chạy nền chặn hành động phá hủy, không đảo ngược được, hoặc nhắm ra ngoài môi trường của bạn</td></tr>
+</tbody></table>
+<div class="pair"><div class="en" lang="en">Permissions are configurable in settings. Be careful about skipping them.</div><div class="vi" lang="vi">Cấu hình được trong file settings. Cẩn thận khi bỏ qua kiểm tra quyền: lỗi sẽ khó bắt kịp trước khi xảy ra.</div></div>
+<blockquote><div class="pair"><div class="en" lang="en">In most cloud sessions (Claude Code on the web), most commands run without asking in Accept edits, and there is no ask-before-each-edit mode.</div><div class="vi" lang="vi">Trên cloud, phần lớn lệnh chạy không hỏi trong Accept edits, và không có chế độ hỏi trước từng lần sửa.</div></div></blockquote>
+<div class="recap"><h3>Recap</h3>
+<div class="pair"><div class="en" lang="en"><strong>Agentic loop + context window + tools + permissions</strong>. Claude can verify its own work, which a chat window cannot.</div><div class="vi" lang="vi"><strong>Vòng lặp agent + context + công cụ + quyền</strong>. Khả năng tự kiểm chứng công việc là điểm khác với cửa sổ chat.</div></div>
+</div>
+<div class="desk"><label for="note-ch-2"><span class="ui-vi" lang="vi">Ghi chú của bạn</span><span class="ui-en" lang="en">Your notes</span></label>
+<textarea id="note-ch-2" data-note="ch-2" rows="4"></textarea>
+<button class="btn" type="button" data-done="ch-2" aria-pressed="false"><span class="ui-vi" lang="vi">Đã học xong bài này</span><span class="ui-en" lang="en">Chapter learned</span></button></div>
+</section>
+<section id="ch-3" class="chapter" aria-labelledby="h-ch-3">
+<h2 id="h-ch-3"><span class="no">3.</span> <span><span class="pair"><span class="en" lang="en">Installing Claude Code</span> <span class="vi" lang="vi">Cài đặt</span></span></span></h2>
+<div class="pair"><div class="en" lang="en">You need a Pro, Max, Ultra, Team, or Enterprise plan, a Claude Console account, or access via a cloud provider such as Amazon Bedrock. The free plan doesn't include it.</div><div class="vi" lang="vi">Cần gói trả phí, tài khoản Claude Console, hoặc truy cập qua nhà cung cấp cloud. <strong>Gói Free không có Claude Code.</strong></div></div>
+<h3>Terminal</h3>
+<pre tabindex="0"><code># macOS, Linux, WSL
+curl -fsSL https://claude.ai/install.sh | bash</code></pre>
+<pre tabindex="0"><code># Windows PowerShell (dấu nhắc bắt đầu bằng PS)
+irm https://claude.ai/install.ps1 | iex</code></pre>
+<pre tabindex="0"><code>:: Windows CMD
+curl -fsSL https://claude.ai/install.cmd -o install.cmd &amp;&amp; install.cmd &amp;&amp; del install.cmd</code></pre>
+<div class="pair"><div class="en" lang="en">Homebrew (<code>brew install --cask claude-code</code>) and WinGet (<code>winget install Anthropic.ClaudeCode</code>) also work, but don't auto-update by default.</div><div class="vi" lang="vi">Cài bằng Homebrew hoặc WinGet cũng được, nhưng <strong>mặc định không tự cập nhật</strong>.</div></div>
+<div class="pair"><div class="en" lang="en">Go to your project folder and run <code>claude</code>, then pick a theme and sign in (or use an API key).</div><div class="vi" lang="vi">Vào thư mục dự án, chạy <code>claude</code>, chọn giao diện và đăng nhập (hoặc dùng API key). Nếu không tìm thấy lệnh, mở terminal mới. Công ty dùng Claude Enterprise thì chọn đúng tùy chọn đó.</div></div>
+<div class="pair"><div class="en" lang="en">Claude can access the folder you start in and its subfolders; depending on the permission mode, it may also work outside it.</div><div class="vi" lang="vi">Claude truy cập được thư mục bạn chạy lệnh và thư mục con. Tùy chế độ quyền, nó có thể làm việc với file <strong>bên ngoài</strong> mà không hỏi.</div></div>
+<h3><span class="pair"><span class="en" lang="en">Other surfaces</span> <span class="vi" lang="vi">Các môi trường khác</span></span></h3>
+<table role="table" class="two"><thead role="rowgroup"><tr role="row" class="pair"><th role="columnheader" scope="col">Surface</th><th role="columnheader" scope="col" class="en" lang="en">EN</th><th role="columnheader" scope="col" class="vi" lang="vi">VI — giải thích</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row" class="pair"><td role="cell"><strong>VS Code</strong></td><td role="cell" class="en" lang="en">Install Anthropic's &quot;Claude Code&quot; extension (blue check)</td><td role="cell" class="vi" lang="vi">Cài extension chính chủ, có thể cần khởi động lại; mở bằng <code>Ctrl/Cmd+Shift+P</code> → &quot;Claude Code Open in New Tab&quot;. Có thể đổi sang giao diện terminal trong settings</td></tr>
+<tr role="row" class="pair"><td role="cell"><strong>JetBrains</strong></td><td role="cell" class="en" lang="en">Install the CLI first, then the Marketplace plugin</td><td role="cell" class="vi" lang="vi">Cài lệnh <code>claude</code> trước, rồi cài plugin và khởi động lại IDE</td></tr>
+<tr role="row" class="pair"><td role="cell"><strong>Desktop</strong></td><td role="cell" class="en" lang="en">macOS, Windows, Linux (beta); open the Code tab</td><td role="cell" class="vi" lang="vi">Không cần cài bản terminal. Tab Code cần gói trả phí; chọn thư mục, đổi quyền, chạy trên cloud được</td></tr>
+<tr role="row" class="pair"><td role="cell"><strong>Web</strong></td><td role="cell" class="en" lang="en">claude.ai/code, or &quot;Code&quot; in the chat app sidebar; GitHub repositories only</td><td role="cell" class="vi" lang="vi">Vào claude.ai/code hoặc mục &quot;Code&quot; ở thanh bên app chat; giống Desktop nhưng chỉ làm việc với repo <strong>GitHub</strong></td></tr>
+</tbody></table>
+<h3><span class="pair"><span class="en" lang="en">Which one should I use?</span> <span class="vi" lang="vi">Nên dùng cái nào?</span></span></h3>
+<table role="table" class="two"><thead role="rowgroup"><tr role="row" class="pair"><th role="columnheader" scope="col" class="en" lang="en">EN: you want</th><th role="columnheader" scope="col" class="vi" lang="vi">VI: bạn muốn</th><th role="columnheader" scope="col">Chọn</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row" class="pair"><td role="cell" class="en" lang="en">New features first</td><td role="cell" class="vi" lang="vi">Có tính năng mới sớm nhất</td><td role="cell"><strong>Terminal</strong></td></tr>
+<tr role="row" class="pair"><td role="cell" class="en" lang="en">Tight editor integration</td><td role="cell" class="vi" lang="vi">Gắn liền với trình soạn code</td><td role="cell"><strong>IDE extension</strong></td></tr>
+<tr role="row" class="pair"><td role="cell" class="en" lang="en">Claude in the background while you do other work</td><td role="cell" class="vi" lang="vi">Cho Claude chạy nền khi bạn làm việc khác</td><td role="cell"><strong>Desktop</strong></td></tr>
+<tr role="row" class="pair"><td role="cell" class="en" lang="en">Remote work on a GitHub repo, or several sessions in parallel</td><td role="cell" class="vi" lang="vi">Làm từ xa trên repo GitHub, hoặc chạy nhiều phiên song song</td><td role="cell"><strong>Web</strong></td></tr>
+</tbody></table>
+<div class="recap"><h3>Recap</h3>
+<div class="pair"><div class="en" lang="en">Install, go to your project folder, type <code>claude</code>.</div><div class="vi" lang="vi">Cài đặt → vào thư mục dự án → gõ <code>claude</code>.</div></div>
+</div>
+<div class="desk"><label for="note-ch-3"><span class="ui-vi" lang="vi">Ghi chú của bạn</span><span class="ui-en" lang="en">Your notes</span></label>
+<textarea id="note-ch-3" data-note="ch-3" rows="4"></textarea>
+<button class="btn" type="button" data-done="ch-3" aria-pressed="false"><span class="ui-vi" lang="vi">Đã học xong bài này</span><span class="ui-en" lang="en">Chapter learned</span></button></div>
+</section>
+<section id="ch-4" class="chapter" aria-labelledby="h-ch-4">
+<h2 id="h-ch-4"><span class="no">4.</span> <span><span class="pair"><span class="en" lang="en">Your first prompt</span> <span class="vi" lang="vi">Prompt đầu tiên</span></span></span></h2>
+<div class="pair"><div class="en" lang="en">You talk to Claude Code like any AI assistant, but first decide how much oversight you want.</div><div class="vi" lang="vi">Nói chuyện như với mọi trợ lý AI, nhưng trước hết hãy chọn mức giám sát.</div></div>
+<div class="pair"><div class="en" lang="en">Press <code>Shift+Tab</code> to cycle through permission modes. There is no right or wrong choice.</div><div class="vi" lang="vi">Nhấn <code>Shift+Tab</code> để chuyển chế độ. Không có đúng sai, tùy mức bạn thấy thoải mái.</div></div>
+<div class="pair"><div class="en" lang="en">Plan mode reads files and runs exploratory commands, asks clarifying questions, then returns a detailed plan.</div><div class="vi" lang="vi"><strong>Plan mode</strong> đọc file, chạy lệnh tìm hiểu, hỏi lại khi chưa rõ, rồi đưa kế hoạch chi tiết. Rất hợp cho thay đổi phức tạp, nhiều bước, hoặc review an toàn.</div></div>
+<div class="pair"><div class="en" lang="en">Commands run during planning can still change files.</div><div class="vi" lang="vi">Chú ý: lệnh shell chạy trong lúc lập kế hoạch <strong>vẫn có thể làm thay đổi file</strong>.</div></div>
+<pre tabindex="0"><code>claude --permission-mode plan   # vào thẳng plan mode</code></pre>
+<h3>Ví dụ (tự soạn): thêm tính năng xuất CSV</h3>
+<pre tabindex="0"><code>Trang đơn hàng cần nút &quot;Xuất CSV&quot; cho danh sách đang lọc.
+Dùng lại logic lọc hiện có, giữ phong cách nút giống các nút khác,
+và viết test cho trường hợp danh sách rỗng.</code></pre>
+<p lang="vi">Prompt tốt nêu rõ <strong>vị trí</strong>, <strong>hành vi</strong>, <strong>ràng buộc</strong> và <strong>cách kiểm chứng</strong>.</p>
+<div class="pair"><div class="en" lang="en">Before accepting a plan, check that it names the files you expected; if not, say what it missed.</div><div class="vi" lang="vi">Trước khi duyệt, xem plan có nhắc đúng những file bạn nghĩ tới không. Thiếu thì chỉ ra và yêu cầu lập lại.</div></div>
+<div class="recap"><h3>Recap</h3>
+<div class="pair"><div class="en" lang="en">Make prompts as descriptive as you can. Use Plan mode to dig into the details before any code is written.</div><div class="vi" lang="vi">Prompt càng cụ thể càng tốt. Dùng Plan mode để đào sâu trước khi viết code.</div></div>
+</div>
+<div class="desk"><label for="note-ch-4"><span class="ui-vi" lang="vi">Ghi chú của bạn</span><span class="ui-en" lang="en">Your notes</span></label>
+<textarea id="note-ch-4" data-note="ch-4" rows="4"></textarea>
+<button class="btn" type="button" data-done="ch-4" aria-pressed="false"><span class="ui-vi" lang="vi">Đã học xong bài này</span><span class="ui-en" lang="en">Chapter learned</span></button></div>
+</section>
+<section id="ch-5" class="chapter" aria-labelledby="h-ch-5">
+<h2 id="h-ch-5"><span class="no">5.</span> <span><span class="pair"><span class="en" lang="en">Explore → Plan → Code → Commit</span> <span class="vi" lang="vi">Quy trình 4 bước</span></span></span></h2>
+<blockquote><p lang="vi"><strong>Đây là bài quan trọng nhất của khóa học.</strong> Bỏ qua quy trình, nhảy thẳng vào viết code thì phải sửa hướng nhiều hơn về sau.</p></blockquote>
+<table role="table" class="two"><thead role="rowgroup"><tr role="row" class="pair"><th role="columnheader" scope="col">Bước</th><th role="columnheader" scope="col" class="en" lang="en">EN</th><th role="columnheader" scope="col" class="vi" lang="vi">VI — giải thích</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row" class="pair"><td role="cell"><strong>1. Explore</strong></td><td role="cell" class="en" lang="en">Give Claude the relevant context</td><td role="cell" class="vi" lang="vi">Cho Claude đọc và hiểu phần liên quan</td></tr>
+<tr role="row" class="pair"><td role="cell"><strong>2. Plan</strong></td><td role="cell" class="en" lang="en">Agree on a plan that defines success</td><td role="cell" class="vi" lang="vi">Chốt kế hoạch, làm thước đo thành công</td></tr>
+<tr role="row" class="pair"><td role="cell"><strong>3. Code</strong></td><td role="cell" class="en" lang="en">Iterate until the result is right</td><td role="cell" class="vi" lang="vi">Qua lại đến khi ra kết quả</td></tr>
+<tr role="row" class="pair"><td role="cell"><strong>4. Commit</strong></td><td role="cell" class="en" lang="en">Review, then commit and push</td><td role="cell" class="vi" lang="vi">Review rồi mới đưa code lên</td></tr>
+</tbody></table>
+<h3>Explore &amp; Plan</h3>
+<div class="pair"><div class="en" lang="en">Plan mode handles both steps. Course-correct here, before any code is written.</div><div class="vi" lang="vi">Plan mode làm cả hai bước. <strong>Đây là lúc sửa hướng rẻ nhất</strong>, vì chưa có dòng code nào.</div></div>
+<div class="pair"><div class="en" lang="en">If you only want an overview of the codebase, the Explore subagent works without plan mode.</div><div class="vi" lang="vi">Nếu chỉ muốn hiểu codebase mà không định sửa, dùng subagent <strong>Explore</strong> là đủ.</div></div>
+<div class="pair"><div class="en" lang="en">Review the plan. If it misses your criteria, ask Claude to revise specific parts.</div><div class="vi" lang="vi">Đọc lại plan. Chưa đạt tiêu chí thì yêu cầu sửa đúng phần còn thiếu.</div></div>
+<h3>Code</h3>
+<div class="pair"><div class="en" lang="en">Accepting a plan also sets the permission mode: ask before each edit, or run more autonomously.</div><div class="vi" lang="vi">Khi duyệt plan, lựa chọn &quot;Yes&quot; nào bạn bấm cũng quyết định chế độ quyền: hỏi từng lần sửa, hoặc tự chạy.</div></div>
+<div class="pair"><div class="en" lang="en"><strong>Define success criteria</strong> so Claude knows what &quot;correct&quot; looks like.</div><div class="vi" lang="vi"><strong>Nêu tiêu chí thành công</strong> để Claude biết thế nào là &quot;đúng&quot;.</div></div>
+<div class="pair"><div class="en" lang="en"><strong>Add tools</strong> that close the feedback loop, such as Claude in Chrome for testing web UIs.</div><div class="vi" lang="vi"><strong>Thêm công cụ</strong> để Claude tự kiểm tra, ví dụ extension Claude in Chrome để thử giao diện web.</div></div>
+<div class="pair"><div class="en" lang="en"><strong>Include a test suite</strong>, and make sure the tests are trustworthy to avoid false positives.</div><div class="vi" lang="vi"><strong>Có bộ test</strong> để Claude tự đối chiếu. Test do Claude viết cũng được, nhưng phải kiểm tra độ tin cậy kẻo &quot;xanh giả&quot;.</div></div>
+<div class="pair"><div class="en" lang="en">If a problem keeps recurring, have Claude record the fix in CLAUDE.md.</div><div class="vi" lang="vi">Lỗi lặp đi lặp lại thì bảo Claude ghi cách xử lý vào CLAUDE.md.</div></div>
+<h3>Commit</h3>
+<div class="pair"><div class="en" lang="en">Before committing, let a code-reviewer subagent look with fresh eyes, then have Claude write a commit message in your style.</div><div class="vi" lang="vi">Trước khi commit, cho subagent review bằng &quot;cặp mắt mới&quot; (không mang định kiến của phiên chính), rồi nhờ Claude viết commit message theo phong cách của bạn.</div></div>
+<div class="recap"><h3>Recap</h3>
+<div class="pair"><div class="en" lang="en">Explore gives context, Plan defines success, Code iterates, Commit reviews and ships.</div><div class="vi" lang="vi">Explore lấy ngữ cảnh → Plan đặt thước đo → Code lặp đến khi đạt → Commit sau khi review.</div></div>
+</div>
+<div class="desk"><label for="note-ch-5"><span class="ui-vi" lang="vi">Ghi chú của bạn</span><span class="ui-en" lang="en">Your notes</span></label>
+<textarea id="note-ch-5" data-note="ch-5" rows="4"></textarea>
+<button class="btn" type="button" data-done="ch-5" aria-pressed="false"><span class="ui-vi" lang="vi">Đã học xong bài này</span><span class="ui-en" lang="en">Chapter learned</span></button></div>
+</section>
+<section id="ch-6" class="chapter" aria-labelledby="h-ch-6">
+<h2 id="h-ch-6"><span class="no">6.</span> <span><span class="pair"><span class="en" lang="en">Context management</span> <span class="vi" lang="vi">Quản lý ngữ cảnh</span></span></span></h2>
+<div class="pair"><div class="en" lang="en">Everything takes up context: files read, commands run, tool results, and your messages.</div><div class="vi" lang="vi">Mọi thứ đều chiếm context: file đã đọc, lệnh đã chạy, kết quả tool, tin nhắn của bạn.</div></div>
+<div class="pair"><div class="en" lang="en">Auto-compaction summarizes key details and drops unneeded tool results, but details can be lost.</div><div class="vi" lang="vi"><strong>Compaction</strong> tự động giữ ý chính, bỏ kết quả tool thừa, nhưng <strong>có thể mất chi tiết</strong>. Một số model compact khá sớm trước khi đầy.</div></div>
+<h3><span class="pair"><span class="en" lang="en">Commands</span> <span class="vi" lang="vi">Các lệnh</span></span></h3>
+<table role="table" class="two"><thead role="rowgroup"><tr role="row" class="pair"><th role="columnheader" scope="col">Lệnh</th><th role="columnheader" scope="col" class="en" lang="en">EN</th><th role="columnheader" scope="col" class="vi" lang="vi">VI — dùng khi nào</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row" class="pair"><td role="cell"><code>/compact</code></td><td role="cell" class="en" lang="en">Summarize and keep going</td><td role="cell" class="vi" lang="vi">Đang làm <strong>cùng một tính năng</strong>, sắp đầy context</td></tr>
+<tr role="row" class="pair"><td role="cell"><code>/clear</code></td><td role="cell" class="en" lang="en">Start over with no history</td><td role="cell" class="vi" lang="vi">Bắt đầu <strong>việc mới</strong>, tránh bị hội thoại cũ làm lệch</td></tr>
+<tr role="row" class="pair"><td role="cell"><code>/context</code></td><td role="cell" class="en" lang="en">Show what uses the space</td><td role="cell" class="vi" lang="vi">Xem dung lượng và thứ gì chiếm nhiều nhất</td></tr>
+<tr role="row" class="pair"><td role="cell"><code>/autocompact</code></td><td role="cell" class="en" lang="en">See when compaction starts</td><td role="cell" class="vi" lang="vi">Xem ngưỡng tự compact</td></tr>
+</tbody></table>
+<div class="pair"><div class="en" lang="en">Put things Claude should remember across sessions into CLAUDE.md.</div><div class="vi" lang="vi">Điều cần nhớ qua nhiều phiên thì ghi vào <strong>CLAUDE.md</strong>.</div></div>
+<h3><span class="pair"><span class="en" lang="en">Saving context</span> <span class="vi" lang="vi">Tiết kiệm context</span></span></h3>
+<div class="pair"><div class="en" lang="en"><strong>Be specific.</strong> A vague prompt looks small but costs more, because Claude has to explore more.</div><div class="vi" lang="vi"><strong>Nói cụ thể.</strong> Prompt mơ hồ trông ngắn nhưng tốn hơn, vì Claude phải tự mò mẫm nhiều.</div></div>
+<div class="pair"><div class="en" lang="en"><strong>Manage MCP servers.</strong> Each connected server takes some space; turn off unrelated ones.</div><div class="vi" lang="vi"><strong>Quản lý MCP server.</strong> Server nào cũng chiếm một ít; tắt cái không liên quan.</div></div>
+<div class="pair"><div class="en" lang="en"><strong>Use subagents</strong> when you only need the answer; they work in their own context and return a summary.</div><div class="vi" lang="vi"><strong>Dùng subagent</strong> khi chỉ cần đáp án (ví dụ &quot;endpoint xác thực nằm ở đâu?&quot;). Chúng làm trong context riêng và trả về tóm tắt.</div></div>
+<div class="pair"><div class="en" lang="en"><strong>Try skills.</strong> Only their name and description load until Claude needs them.</div><div class="vi" lang="vi"><strong>Dùng skill.</strong> Chỉ tên và mô tả được nạp cho tới khi Claude cần dùng.</div></div>
+<div class="recap"><h3>Recap</h3>
+<div class="pair"><div class="en" lang="en"><code>/compact</code> summarizes and continues. <code>/clear</code> starts over. <code>/context</code> shows what uses the space.</div><div class="vi" lang="vi"><code>/compact</code> gọn lại và làm tiếp. <code>/clear</code> làm lại từ đầu. <code>/context</code> xem cái gì đang chiếm chỗ.</div></div>
+</div>
+<div class="desk"><label for="note-ch-6"><span class="ui-vi" lang="vi">Ghi chú của bạn</span><span class="ui-en" lang="en">Your notes</span></label>
+<textarea id="note-ch-6" data-note="ch-6" rows="4"></textarea>
+<button class="btn" type="button" data-done="ch-6" aria-pressed="false"><span class="ui-vi" lang="vi">Đã học xong bài này</span><span class="ui-en" lang="en">Chapter learned</span></button></div>
+</section>
+<section id="ch-7" class="chapter" aria-labelledby="h-ch-7">
+<h2 id="h-ch-7"><span class="no">7.</span> <span><span class="pair"><span class="en" lang="en">Code review</span> <span class="vi" lang="vi">Review code</span></span></span></h2>
+<div class="pair"><div class="en" lang="en">Claude's summary can be accurate and still omit changes you care about, and the session that wrote the code is not its best judge.</div><div class="vi" lang="vi">Bản tóm tắt của Claude có thể <strong>đúng nhưng vẫn thiếu</strong> thay đổi bạn cần biết. Phiên đã viết code cũng không phải giám khảo tốt nhất.</div></div>
+<div class="pair"><div class="en" lang="en">So check twice: read the diff yourself, then get a review from a clean context.</div><div class="vi" lang="vi">Vì vậy kiểm tra hai lần: <strong>tự đọc diff</strong>, rồi <strong>nhờ review từ context sạch</strong>.</div></div>
+<h3>Check 1 — Read the diff</h3>
+<pre tabindex="0"><code>/diff</code></pre>
+<div class="pair"><div class="en" lang="en"><code>/diff</code> shows uncommitted changes and what each turn changed. It relies on git.</div><div class="vi" lang="vi">Xem thay đổi chưa commit và từng lượt của Claude đã sửa gì. <strong>Cần dự án dùng git</strong>; chưa có thì nhờ Claude khởi tạo và commit lần đầu.</div></div>
+<div class="pair"><div class="en" lang="en">New untracked files are listed without their lines; open them in your editor.</div><div class="vi" lang="vi">File mới chưa <code>git add</code> chỉ hiện tên, hãy mở trong editor để đọc.</div></div>
+<div class="pair"><div class="en" lang="en">If the diff opens as a side panel, test files and generated files stay hidden until you click their count line.</div><div class="vi" lang="vi">Nếu diff mở thành bảng bên cạnh, <strong>file test và file sinh tự động bị ẩn</strong> cho tới khi bạn bấm vào dòng đếm số file. Đừng quên, vì test bị nới lỏng nằm ở đó.</div></div>
+<div class="pair"><div class="en" lang="en">Not using git? Read the change in your own tool and ask Claude in plain words to review the files it touched. <code>/rewind</code> still works.</div><div class="vi" lang="vi">Không dùng git thì đọc thay đổi bằng công cụ của bạn và nhờ Claude review bằng lời. <code>/rewind</code> vẫn dùng được vì Claude tự theo dõi các lần sửa.</div></div>
+<p lang="vi"><strong>Ba thứ luôn phải soi:</strong></p>
+<table role="table" class="two"><thead role="rowgroup"><tr role="row" class="pair"><th role="columnheader" scope="col" class="en" lang="en">EN</th><th role="columnheader" scope="col" class="vi" lang="vi">VI</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row" class="pair"><td role="cell" class="en" lang="en">Changes you didn't ask for</td><td role="cell" class="vi" lang="vi">Thay đổi ngoài yêu cầu (sửa config, viết lại helper)</td></tr>
+<tr role="row" class="pair"><td role="cell" class="en" lang="en">Weakened tests</td><td role="cell" class="vi" lang="vi">Test bị skip, xóa, hoặc nới lỏng cho qua</td></tr>
+<tr role="row" class="pair"><td role="cell" class="en" lang="en">New packages and hard-coded values</td><td role="cell" class="vi" lang="vi">Thêm dependency, hardcode giá trị hay key</td></tr>
+</tbody></table>
+<h3><span class="pair"><span class="en" lang="en">Undo</span> <span class="vi" lang="vi">Hoàn tác</span></span></h3>
+<div class="pair"><div class="en" lang="en"><code>/rewind</code> (or <code>Esc</code> twice on an empty prompt) restores code and conversation.</div><div class="vi" lang="vi">Chạy <code>/rewind</code> (hoặc nhấn <code>Esc</code> hai lần khi ô nhập trống), chọn prompt gây ra thay đổi rồi khôi phục.</div></div>
+<div class="pair"><div class="en" lang="en">It covers Claude's file-editing tools, not files changed only by shell commands. It also reverts later edits to those same files.</div><div class="vi" lang="vi">Chỉ hoàn tác file Claude sửa bằng công cụ sửa file. File chỉ bị đổi bởi lệnh shell (ví dụ cài package) <strong>không được khôi phục</strong>. Các chỉnh sửa sau đó (của bạn hoặc của lệnh) trên chính các file ấy <strong>cũng bị hoàn tác</strong>.</div></div>
+<h3>Check 2 — Second opinion</h3>
+<pre tabindex="0"><code>/code-review          # mức mặc định
+/code-review low      # chỉ lỗi chắc chắn, ít báo động giả
+/code-review high     # quét rộng hơn</code></pre>
+<div class="pair"><div class="en" lang="en">In the terminal, <code>/code-review</code> starts from a clean context and edits nothing unless asked.</div><div class="vi" lang="vi">Trong terminal, review chạy với context sạch, chỉ báo cáo, không tự sửa. Có tính vào usage, và mức effort gõ lần cuối được dùng lại.</div></div>
+<div class="pair"><div class="en" lang="en">On desktop and web the review sees the conversation, so run <code>/clear</code> first.</div><div class="vi" lang="vi">Trên Desktop và web, review thấy cả hội thoại nên hãy <code>/clear</code> trước. Thay đổi file vẫn còn, nhưng có thể không rewind được nữa.</div></div>
+<h3><span class="pair"><span class="en" lang="en">Triage findings</span> <span class="vi" lang="vi">Phân loại phát hiện</span></span></h3>
+<table role="table" class="two"><thead role="rowgroup"><tr role="row" class="pair"><th role="columnheader" scope="col">Nhóm</th><th role="columnheader" scope="col" class="en" lang="en">EN</th><th role="columnheader" scope="col" class="vi" lang="vi">VI</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row" class="pair"><td role="cell"><span class="pair"><span class="en" lang="en"><strong>Fix now</strong></span> <span class="vi" lang="vi">Sửa ngay</span></span></td><td role="cell" class="en" lang="en">Real and it matters</td><td role="cell" class="vi" lang="vi">Lỗi thật và quan trọng</td></tr>
+<tr role="row" class="pair"><td role="cell"><span class="pair"><span class="en" lang="en"><strong>Ask why</strong></span> <span class="vi" lang="vi">Hỏi lại</span></span></td><td role="cell" class="en" lang="en">You can't confirm it, or it seems off</td><td role="cell" class="vi" lang="vi">Chưa xác nhận được hoặc có vẻ sai; reviewer cũng có thể nhầm</td></tr>
+<tr role="row" class="pair"><td role="cell"><span class="pair"><span class="en" lang="en"><strong>Leave it</strong></span> <span class="vi" lang="vi">Để sau</span></span></td><td role="cell" class="en" lang="en">Real but small; batch it</td><td role="cell" class="vi" lang="vi">Lỗi thật nhưng nhỏ, gom lại xử lý sau</td></tr>
+</tbody></table>
+<h3>Ví dụ (tự soạn): tóm tắt đúng nhưng vẫn phải soi</h3>
+<p lang="vi">Yêu cầu: &quot;thêm giới hạn số lần đăng nhập sai&quot;. Claude báo: &quot;Đã thêm, mọi test đều qua.&quot;</p>
+<table role="table"><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Trong diff</th><th role="columnheader" scope="col">Vấn đề</th><th role="columnheader" scope="col">Phân loại</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell">Một test đăng nhập bị thêm <code>.skip</code></td><td role="cell">&quot;Test qua&quot; vì test không còn chạy</td><td role="cell"><strong>Fix now</strong></td></tr>
+<tr role="row"><td role="cell"><code>MAX_ATTEMPTS</code> viết cứng trong code</td><td role="cell">Nên đưa vào cấu hình nếu dự án có quy ước đó</td><td role="cell"><strong>Ask why</strong></td></tr>
+<tr role="row"><td role="cell">Tên biến <code>cnt</code> khó đọc</td><td role="cell">Đúng nhưng nhỏ</td><td role="cell"><strong>Leave it</strong></td></tr>
+</tbody></table>
+<div class="pair"><div class="en" lang="en">When asking for a fix, ask for evidence too, such as test output.</div><div class="vi" lang="vi">Khi yêu cầu sửa, <strong>đòi bằng chứng</strong> (chạy test và cho xem output). Nếu bản sửa phình to, review lại.</div></div>
+<div class="pair"><div class="en" lang="en">Do both checks when a change is big, risky, or about to be shared.</div><div class="vi" lang="vi">Thay đổi một dòng thường chỉ cần liếc diff. Làm đủ hai bước khi thay đổi <strong>lớn, rủi ro, nhạy cảm, hoặc sắp giao cho người khác</strong>.</div></div>
+<blockquote><p lang="vi"><code>/code-review</code> khác với <strong>Claude Code Review</strong>, là sản phẩm riêng cho team, tự đăng nhận xét lên pull request GitHub.</p></blockquote>
+<div class="recap"><h3>Recap</h3>
+<div class="pair"><div class="en" lang="en">Read the diff with <code>/diff</code>, get a clean-context opinion with <code>/code-review</code>, sort findings into Fix / Ask why / Leave, and ask for evidence with every fix. Repeated issues become a CLAUDE.md rule.</div><div class="vi" lang="vi">Đọc <code>/diff</code>, review bằng context sạch với <code>/code-review</code>, phân loại Sửa / Hỏi / Để sau, đòi bằng chứng cho mỗi bản sửa. Lỗi lặp lại thì ghi quy tắc vào CLAUDE.md.</div></div>
+</div>
+<div class="desk"><label for="note-ch-7"><span class="ui-vi" lang="vi">Ghi chú của bạn</span><span class="ui-en" lang="en">Your notes</span></label>
+<textarea id="note-ch-7" data-note="ch-7" rows="4"></textarea>
+<button class="btn" type="button" data-done="ch-7" aria-pressed="false"><span class="ui-vi" lang="vi">Đã học xong bài này</span><span class="ui-en" lang="en">Chapter learned</span></button></div>
+</section>
+<section id="ch-8" class="chapter" aria-labelledby="h-ch-8">
+<h2 id="h-ch-8"><span class="no">8.</span> <span><span class="pair"><span class="en" lang="en">The CLAUDE.md file</span> <span class="vi" lang="vi">File CLAUDE.md</span></span></span></h2>
+<div class="pair"><div class="en" lang="en">CLAUDE.md gives Claude persistent project memory. It is read automatically at the start of every session.</div><div class="vi" lang="vi">CLAUDE.md là <strong>bộ nhớ lâu dài</strong> của dự án, tự được đọc mỗi khi mở phiên. Giống tài liệu onboarding cho codebase.</div></div>
+<div class="pair"><div class="en" lang="en">Without it, Claude must rediscover the project each time and may guess wrong.</div><div class="vi" lang="vi">Không có nó, mỗi phiên Claude phải tìm hiểu lại và dễ đoán sai.</div></div>
+<div class="pair"><div class="en" lang="en">If there is no CLAUDE.md or CLAUDE.local.md, Claude Code reads AGENTS.md by default.</div><div class="vi" lang="vi">Nếu không có <code>CLAUDE.md</code> hay <code>CLAUDE.local.md</code> (ở thư mục làm việc và phía trên), mặc định đọc <code>AGENTS.md</code>.</div></div>
+<h3>Ví dụ (tự soạn)</h3>
+<pre tabindex="0"><code># Project
+API quản lý kho viết bằng FastAPI + PostgreSQL.
+
+# Commands
+- Chạy server: `make dev`
+- Chạy test: `make test`
+
+# Conventions
+- Mọi endpoint mới phải có test
+- Không sửa file trong migrations/ đã merge
+
+Xem tổng quan ở @README.md</code></pre>
+<h3><span class="pair"><span class="en" lang="en">Hierarchy</span> <span class="vi" lang="vi">Phân cấp</span></span></h3>
+<table role="table" class="two"><thead role="rowgroup"><tr role="row" class="pair"><th role="columnheader" scope="col">Level</th><th role="columnheader" scope="col" class="en" lang="en">EN</th><th role="columnheader" scope="col" class="vi" lang="vi">VI</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row" class="pair"><td role="cell"><strong>Project</strong></td><td role="cell" class="en" lang="en">Project root, shared with the team via version control</td><td role="cell" class="vi" lang="vi">Ở gốc dự án, commit để cả team dùng chung</td></tr>
+<tr role="row" class="pair"><td role="cell"><strong>User</strong></td><td role="cell" class="en" lang="en">Your config folder (<code>~/.claude/CLAUDE.md</code>), applies to all your projects</td><td role="cell" class="vi" lang="vi">Nằm trong thư mục cấu hình, chỉ của bạn, áp dụng mọi dự án; ghi sở thích cá nhân</td></tr>
+</tbody></table>
+<h3><span class="pair"><span class="en" lang="en">Tips</span> <span class="vi" lang="vi">Mẹo</span></span></h3>
+<div class="pair"><div class="en" lang="en">When you keep correcting Claude, ask it to save that rule.</div><div class="vi" lang="vi">Phải nhắc Claude cùng một điều nhiều lần thì bảo nó ghi vào file.</div></div>
+<div class="pair"><div class="en" lang="en">Import docs with <code>@path</code>, but only what every session needs.</div><div class="vi" lang="vi">Dùng <code>@đường-dẫn</code> để nhúng tài liệu. File được nạp <strong>mọi phiên</strong>, nên chỉ nhúng thứ luôn cần.</div></div>
+<div class="pair"><div class="en" lang="en">Consider starting without one, see where you keep correcting, then run <code>/init</code> and trim the result.</div><div class="vi" lang="vi">Khóa học khuyên khởi đầu không có file để biết Claude hay sai ở đâu. Khi sẵn sàng, chạy <code>/init</code> để sinh tự động rồi <strong>cắt bớt</strong> dòng thừa.</div></div>
+<div class="recap"><h3>Recap</h3>
+<div class="pair"><div class="en" lang="en">Start with your stack, preferences and commands, build from there, and keep it short.</div><div class="vi" lang="vi">Bắt đầu từ stack, sở thích, lệnh. Bổ sung dần và giữ gọn.</div></div>
+</div>
+<div class="desk"><label for="note-ch-8"><span class="ui-vi" lang="vi">Ghi chú của bạn</span><span class="ui-en" lang="en">Your notes</span></label>
+<textarea id="note-ch-8" data-note="ch-8" rows="4"></textarea>
+<button class="btn" type="button" data-done="ch-8" aria-pressed="false"><span class="ui-vi" lang="vi">Đã học xong bài này</span><span class="ui-en" lang="en">Chapter learned</span></button></div>
+</section>
+<section id="ch-9" class="chapter" aria-labelledby="h-ch-9">
+<h2 id="h-ch-9"><span class="no">9.</span> <span><span class="pair"><span class="en" lang="en">Subagents</span> <span class="vi" lang="vi">Agent phụ</span></span></span></h2>
+<div class="pair"><div class="en" lang="en">Claude delegates tasks to subagents. Each works in its own isolated context window and can run in parallel.</div><div class="vi" lang="vi">Claude giao việc cho subagent. Mỗi cái có <strong>context riêng, tách biệt</strong>, có thể chạy song song.</div></div>
+<div class="pair"><div class="en" lang="en">You get the answer without the whole exploration cluttering the main context.</div><div class="vi" lang="vi">Bạn nhận kết quả mà context chính không bị đầy bởi quá trình tìm kiếm.</div></div>
+<pre tabindex="0"><code>Main agent ──giao việc──▶ Subagent (context riêng: đọc, tìm, thử)
+Main agent ◀──tóm tắt─── Subagent</code></pre>
+<h3><span class="pair"><span class="en" lang="en">What it receives and returns</span> <span class="vi" lang="vi">Nhận gì, trả gì</span></span></h3>
+<div class="pair"><div class="en" lang="en">A subagent gets its own system prompt plus a task description written by the parent agent. It usually also loads your CLAUDE.md files, a git status snapshot, and preloaded skills.</div><div class="vi" lang="vi">Subagent nhận <strong>system prompt</strong> riêng và <strong>mô tả nhiệm vụ</strong> do agent chính viết. Thường còn nạp thêm CLAUDE.md, ảnh chụp git status và các skill nạp sẵn.</div></div>
+<div class="pair"><div class="en" lang="en">Only a summary returns to the main thread; the rest is saved in a separate transcript file.</div><div class="vi" lang="vi">Chỉ bản tóm tắt quay về phiên chính; phần còn lại lưu trong transcript riêng.</div></div>
+<div class="pair"><div class="en" lang="en">Trade-off: the main agent doesn't see how the subagent reached its conclusion.</div><div class="vi" lang="vi"><strong>Đánh đổi:</strong> phiên chính không thấy subagent đi tới kết luận bằng cách nào và còn phát hiện gì dọc đường.</div></div>
+<h3><span class="pair"><span class="en" lang="en">Built-in subagents</span> <span class="vi" lang="vi">Subagent có sẵn</span></span></h3>
+<table role="table" class="two"><thead role="rowgroup"><tr role="row" class="pair"><th role="columnheader" scope="col">Subagent</th><th role="columnheader" scope="col" class="en" lang="en">EN</th><th role="columnheader" scope="col" class="vi" lang="vi">VI</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row" class="pair"><td role="cell"><strong>General-purpose</strong></td><td role="cell" class="en" lang="en">Multi-step tasks needing exploration and action</td><td role="cell" class="vi" lang="vi">Việc nhiều bước, vừa tìm hiểu vừa hành động</td></tr>
+<tr role="row" class="pair"><td role="cell"><strong>Explore</strong></td><td role="cell" class="en" lang="en">Fast codebase search</td><td role="cell" class="vi" lang="vi">Tìm kiếm nhanh trong codebase</td></tr>
+<tr role="row" class="pair"><td role="cell"><strong>Plan</strong></td><td role="cell" class="en" lang="en">Research during plan mode before presenting a plan</td><td role="cell" class="vi" lang="vi">Nghiên cứu codebase trong plan mode trước khi đưa kế hoạch</td></tr>
+</tbody></table>
+<h3><span class="pair"><span class="en" lang="en">Creating one</span> <span class="vi" lang="vi">Tạo subagent</span></span></h3>
+<div class="pair"><div class="en" lang="en">A subagent is a Markdown file with YAML frontmatter. The easiest way is to ask Claude to generate it.</div><div class="vi" lang="vi">Là file Markdown có <strong>YAML frontmatter</strong> (name, description) và prompt. Cách dễ nhất là nhờ Claude tạo. <code>description</code> giúp Claude biết khi nào nên gọi.</div></div>
+<table role="table"><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Vị trí</th><th role="columnheader" scope="col">Phạm vi</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell"><code>.claude/agents/</code></td><td role="cell">Dự án hiện tại</td></tr>
+<tr role="row"><td role="cell"><code>~/.claude/agents/</code></td><td role="cell">Mọi dự án của bạn</td></tr>
+</tbody></table>
+<pre tabindex="0"><code>Tạo subagent &quot;test-writer&quot; trong .claude/agents/, chuyên viết unit test cho code mới.</code></pre>
+<blockquote><p lang="vi">Không thấy subagent mới thì khởi động lại Claude Code.</p></blockquote>
+<h3><span class="pair"><span class="en" lang="en">Customization</span> <span class="vi" lang="vi">Tùy biến</span></span></h3>
+<div class="pair"><div class="en" lang="en">Persistent memory lets a subagent remember across conversations.</div><div class="vi" lang="vi"><strong>Persistent memory</strong>: nhớ qua nhiều phiên, hữu ích khi dùng thường xuyên cho cùng dự án.</div></div>
+<div class="pair"><div class="en" lang="en">Skills can be preloaded with the <code>skills</code> key, and are then loaded in full.</div><div class="vi" lang="vi">Nạp sẵn skill bằng khóa <code>skills</code>. Khác với phiên chính, <strong>toàn bộ</strong> nội dung skill được đưa vào context.</div></div>
+<div class="recap"><h3>Recap</h3>
+<div class="pair"><div class="en" lang="en">Need the answer but not the journey? Delegate it to a subagent.</div><div class="vi" lang="vi">Cần đáp án, không cần hành trình thì giao cho subagent.</div></div>
+</div>
+<div class="desk"><label for="note-ch-9"><span class="ui-vi" lang="vi">Ghi chú của bạn</span><span class="ui-en" lang="en">Your notes</span></label>
+<textarea id="note-ch-9" data-note="ch-9" rows="4"></textarea>
+<button class="btn" type="button" data-done="ch-9" aria-pressed="false"><span class="ui-vi" lang="vi">Đã học xong bài này</span><span class="ui-en" lang="en">Chapter learned</span></button></div>
+</section>
+<section id="ch-10" class="chapter" aria-labelledby="h-ch-10">
+<h2 id="h-ch-10"><span class="no">10.</span> <span><span class="pair"><span class="en" lang="en">Skills</span> <span class="vi" lang="vi">Kỹ năng</span></span></span></h2>
+<blockquote><p lang="vi">Bài này chủ yếu là video (xem transcript trên <a href="https://academy.claude.com/courses/claude-code-101/skills">trang bài học</a>). Một vài chi tiết lấy thêm từ tài liệu chính thức <a href="https://code.claude.com/docs/en/skills">Extend Claude with skills</a>.</p></blockquote>
+<div class="pair"><div class="tag" lang="vi">(khóa học)</div><div class="en" lang="en">Custom commands have been merged into skills. You can type <code>/name</code>, and Claude can also run one when it fits the situation.</div><div class="vi" lang="vi">Custom command nay đã gộp vào skills. Bạn gõ <code>/tên</code> để gọi, và Claude cũng tự dùng khi thấy phù hợp.</div></div>
+<div class="pair"><div class="tag" lang="vi">(khóa học)</div><div class="en" lang="en">Add <code>disable-model-invocation: true</code> to stop Claude from running it on its own.</div><div class="vi" lang="vi">Thêm dòng này vào frontmatter nếu chỉ muốn <strong>bạn</strong> được gọi.</div></div>
+<div class="pair"><div class="en" lang="en">A skill is a <code>SKILL.md</code> file with instructions that extends what Claude can do.</div><div class="vi" lang="vi">Skill là file <code>SKILL.md</code> chứa hướng dẫn, mở rộng khả năng của Claude.</div></div>
+<div class="pair"><div class="en" lang="en">Create one when you keep pasting the same checklist or procedure.</div><div class="vi" lang="vi">Tạo skill khi bạn cứ phải dán lại cùng một checklist hay quy trình, hoặc một mục trong CLAUDE.md đã thành &quot;quy trình&quot; chứ không còn là &quot;sự thật&quot;.</div></div>
+<div class="pair"><div class="en" lang="en">A skill's body loads only when used, so long reference material is cheap.</div><div class="vi" lang="vi">Nội dung chỉ được nạp <strong>khi dùng</strong>, nên tài liệu dài gần như không tốn context lúc chưa cần.</div></div>
+<div class="pair"><div class="tag" lang="vi">(khóa học)</div><div class="en" lang="en">Claude matches your request against skill <strong>descriptions</strong> to decide which to use.</div><div class="vi" lang="vi">Claude so yêu cầu của bạn với <strong>description</strong> của các skill để quyết định dùng cái nào. Description viết mơ hồ thì skill khó được gọi đúng lúc.</div></div>
+<div class="pair"><div class="tag" lang="vi">(khóa học)</div><div class="en" lang="en">Personal skills hold your own preferences; project skills hold team standards and come with the repo.</div><div class="vi" lang="vi">Skill cá nhân chứa sở thích của bạn (kiểu commit message, cách giải thích code); skill dự án chứa chuẩn chung của team, ai clone repo cũng có.</div></div>
+<h3>Cấu trúc (ví dụ tự soạn): <code>.claude/skills/release-notes/SKILL.md</code></h3>
+<pre tabindex="0"><code>---
+description: Viết release notes từ các commit gần đây. Dùng khi người dùng hỏi về release.
+---
+
+1. Đọc các commit từ tag gần nhất.
+2. Nhóm thành Tính năng, Sửa lỗi, Thay đổi phá vỡ.
+3. Viết ngắn gọn cho người dùng cuối.</code></pre>
+<table role="table"><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Vị trí</th><th role="columnheader" scope="col">Phạm vi</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell"><code>~/.claude/skills/&lt;tên&gt;/SKILL.md</code></td><td role="cell">Mọi dự án trên máy bạn</td></tr>
+<tr role="row"><td role="cell"><code>.claude/skills/&lt;tên&gt;/SKILL.md</code></td><td role="cell">Repo này; commit để chia sẻ</td></tr>
+<tr role="row"><td role="cell"><code>&lt;plugin&gt;/skills/&lt;tên&gt;/SKILL.md</code></td><td role="cell">Nơi plugin được bật</td></tr>
+</tbody></table>
+<h3>CLAUDE.md vs Skill vs Subagent</h3>
+<table role="table"><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col"></th><th role="columnheader" scope="col">Nạp khi nào</th><th role="columnheader" scope="col">Dùng cho</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell"><strong>CLAUDE.md</strong></td><td role="cell">Mọi phiên</td><td role="cell">Sự thật và quy ước luôn cần</td></tr>
+<tr role="row"><td role="cell"><strong>Skill</strong></td><td role="cell">Khi được dùng</td><td role="cell">Quy trình, tài liệu tham khảo</td></tr>
+<tr role="row"><td role="cell"><strong>Subagent</strong></td><td role="cell">Khi được giao việc, context riêng</td><td role="cell">Việc nặng, chỉ cần kết quả</td></tr>
+</tbody></table>
+<div class="recap"><h3>Recap</h3>
+<div class="pair"><div class="en" lang="en">If you keep explaining the same procedure, turn it into a skill.</div><div class="vi" lang="vi">Lặp lại cùng một quy trình thì đóng gói thành skill.</div></div>
+</div>
+<div class="desk"><label for="note-ch-10"><span class="ui-vi" lang="vi">Ghi chú của bạn</span><span class="ui-en" lang="en">Your notes</span></label>
+<textarea id="note-ch-10" data-note="ch-10" rows="4"></textarea>
+<button class="btn" type="button" data-done="ch-10" aria-pressed="false"><span class="ui-vi" lang="vi">Đã học xong bài này</span><span class="ui-en" lang="en">Chapter learned</span></button></div>
+</section>
+<section id="ch-11" class="chapter" aria-labelledby="h-ch-11">
+<h2 id="h-ch-11"><span class="no">11.</span> <span>MCP — Model Context Protocol</span></h2>
+<div class="pair"><div class="en" lang="en">MCP is an open standard connecting Claude Code to external tools and data.</div><div class="vi" lang="vi">MCP là <strong>chuẩn mở</strong> để nối Claude Code với công cụ và nguồn dữ liệu bên ngoài.</div></div>
+<div class="pair"><div class="en" lang="en">Much of your context lives outside the codebase, in databases, apps, or repositories.</div><div class="vi" lang="vi">Nhiều thông tin nằm ngoài codebase (database, app công việc, repo công khai). MCP là cầu nối.</div></div>
+<div class="pair"><div class="en" lang="en">Examples: a Linear server for issue details, or Context7 for up-to-date docs.</div><div class="vi" lang="vi">Ví dụ: MCP của Linear để lấy chi tiết issue; Context7 để lấy tài liệu thư viện mới nhất.</div></div>
+<h3><span class="pair"><span class="en" lang="en">Adding servers</span> <span class="vi" lang="vi">Thêm server</span></span></h3>
+<pre tabindex="0"><code># (bổ sung) server HTTP từ xa
+claude mcp add --transport http linear https://mcp.linear.app/mcp
+
+# (bổ sung) server stdio chạy trên máy bạn; lệnh khởi động đặt sau dấu --
+claude mcp add context7 -- npx -y @upstash/context7-mcp
+
+# thêm cho cả team: ghi vào .mcp.json
+claude mcp add --scope project --transport http linear https://mcp.linear.app/mcp</code></pre>
+<pre tabindex="0"><code>/mcp                 # xem trạng thái, tắt server trong phiên</code></pre>
+<table role="table" class="two"><thead role="rowgroup"><tr role="row" class="pair"><th role="columnheader" scope="col">Loại</th><th role="columnheader" scope="col" class="en" lang="en">EN</th><th role="columnheader" scope="col" class="vi" lang="vi">VI</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row" class="pair"><td role="cell"><strong>HTTP</strong></td><td role="cell" class="en" lang="en">Remote services</td><td role="cell" class="vi" lang="vi">Dịch vụ từ xa, nhà cung cấp host, kết nối qua mạng</td></tr>
+<tr role="row" class="pair"><td role="cell"><strong>Stdio</strong></td><td role="cell" class="en" lang="en">Local processes</td><td role="cell" class="vi" lang="vi">Tiến trình chạy trên máy bạn</td></tr>
+</tbody></table>
+<blockquote><p lang="vi"><strong>Bảo mật:</strong> chỉ thêm server bạn tin tưởng, vì server có thể khiến Claude chạy code.</p></blockquote>
+<h3><span class="pair"><span class="en" lang="en">Scopes</span> <span class="vi" lang="vi">Phạm vi</span></span></h3>
+<table role="table" class="two"><thead role="rowgroup"><tr role="row" class="pair"><th role="columnheader" scope="col">Scope</th><th role="columnheader" scope="col" class="en" lang="en">EN</th><th role="columnheader" scope="col" class="vi" lang="vi">VI</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row" class="pair"><td role="cell"><strong>Local</strong></td><td role="cell" class="en" lang="en">Current project, only you</td><td role="cell" class="vi" lang="vi">Dự án hiện tại, riêng bạn</td></tr>
+<tr role="row" class="pair"><td role="cell"><strong>User</strong></td><td role="cell" class="en" lang="en">All your projects</td><td role="cell" class="vi" lang="vi">Mọi dự án của bạn</td></tr>
+<tr role="row" class="pair"><td role="cell"><strong>Project</strong></td><td role="cell" class="en" lang="en">Shared via <code>.mcp.json</code></td><td role="cell" class="vi" lang="vi">Commit <code>.mcp.json</code> để cả team có cùng server</td></tr>
+</tbody></table>
+<h3><span class="pair"><span class="en" lang="en">Context cost</span> <span class="vi" lang="vi">Chi phí context</span></span></h3>
+<div class="pair"><div class="en" lang="en">Tool search is on by default: only tool names and server instructions load at start.</div><div class="vi" lang="vi"><strong>Tool search</strong> bật sẵn: đầu phiên chỉ nạp tên tool và chỉ dẫn của server; định nghĩa đầy đủ nạp khi cần.</div></div>
+<div class="pair"><div class="en" lang="en">If a CLI exists (<code>gh</code>, <code>aws</code>), it is more context-efficient.</div><div class="vi" lang="vi">Có CLI tương đương thì ưu tiên CLI, đỡ tốn context.</div></div>
+<div class="pair"><div class="en" lang="en">Pair an MCP server with a skill that teaches Claude how to use its tools well.</div><div class="vi" lang="vi">Ghép MCP (cung cấp <strong>khả năng</strong>) với skill (dạy <strong>cách dùng</strong>).</div></div>
+<div class="recap"><h3>Recap</h3>
+<div class="pair"><div class="en" lang="en">Add servers with <code>claude mcp add</code>, share them through <code>.mcp.json</code>, and disable the ones you don't use.</div><div class="vi" lang="vi">Thêm server bằng <code>claude mcp add</code>, chia sẻ qua <code>.mcp.json</code>, tắt server không dùng.</div></div>
+</div>
+<div class="desk"><label for="note-ch-11"><span class="ui-vi" lang="vi">Ghi chú của bạn</span><span class="ui-en" lang="en">Your notes</span></label>
+<textarea id="note-ch-11" data-note="ch-11" rows="4"></textarea>
+<button class="btn" type="button" data-done="ch-11" aria-pressed="false"><span class="ui-vi" lang="vi">Đã học xong bài này</span><span class="ui-en" lang="en">Chapter learned</span></button></div>
+</section>
+<section id="ch-12" class="chapter" aria-labelledby="h-ch-12">
+<h2 id="h-ch-12"><span class="no">12.</span> <span><span class="pair"><span class="en" lang="en">Hooks</span> <span class="vi" lang="vi">Móc sự kiện</span></span></span></h2>
+<div class="pair"><div class="en" lang="en">Hooks run commands at set points in Claude Code's lifecycle. They are <strong>deterministic</strong>.</div><div class="vi" lang="vi">Hook chạy lệnh tại các thời điểm xác định trong vòng đời. Tính <strong>tất định</strong>: đã cấu hình thì sự kiện xảy ra là chạy.</div></div>
+<div class="pair"><div class="en" lang="en">An instruction in CLAUDE.md is usually followed; a hook does not depend on Claude remembering.</div><div class="vi" lang="vi">Dặn trong CLAUDE.md thì <em>thường</em> được làm theo; hook thì không phụ thuộc trí nhớ của Claude.</div></div>
+<div class="pair"><div class="en" lang="en">Uses: auto-format, command logging, blocking dangerous actions, notifications.</div><div class="vi" lang="vi">Dùng để: tự format, ghi log lệnh, chặn thao tác nguy hiểm, gửi thông báo.</div></div>
+<h3><span class="pair"><span class="en" lang="en">Events</span> <span class="vi" lang="vi">Sự kiện thường dùng</span></span></h3>
+<table role="table"><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Event</th><th role="columnheader" scope="col">VI — chạy khi nào</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell"><code>PreToolUse</code></td><td role="cell">Trước khi gọi tool</td></tr>
+<tr role="row"><td role="cell"><code>PostToolUse</code></td><td role="cell">Sau khi tool chạy <strong>thành công</strong></td></tr>
+<tr role="row"><td role="cell"><code>PostToolUseFailure</code></td><td role="cell">Sau khi tool <strong>thất bại</strong></td></tr>
+<tr role="row"><td role="cell"><code>UserPromptSubmit</code></td><td role="cell">Khi bạn gửi prompt, trước khi Claude xử lý</td></tr>
+<tr role="row"><td role="cell"><code>Stop</code></td><td role="cell">Khi Claude trả lời xong</td></tr>
+<tr role="row"><td role="cell"><code>Notification</code></td><td role="cell">Khi Claude gửi thông báo</td></tr>
+</tbody></table>
+<div class="pair"><div class="en" lang="en">Configure them in <code>settings.json</code> with an event, an optional matcher, and a command. <code>/hooks</code> only lists them.</div><div class="vi" lang="vi">Cấu hình bằng cách sửa <code>settings.json</code>: sự kiện, <strong>matcher</strong> (lọc tool, không bắt buộc), lệnh. <code>/hooks</code> chỉ để xem (read-only).</div></div>
+<h3>Ví dụ (tự soạn): format file Python sau khi sửa</h3>
+<p lang="vi">Đặt trong <code>.claude/settings.json</code> (cần <code>jq</code> và <code>black</code>, chạy bằng shell kiểu bash):</p>
+<pre tabindex="0"><code>{
+  &quot;hooks&quot;: {
+    &quot;PostToolUse&quot;: [
+      {
+        &quot;matcher&quot;: &quot;Edit|Write&quot;,
+        &quot;hooks&quot;: [
+          {
+            &quot;type&quot;: &quot;command&quot;,
+            &quot;command&quot;: &quot;f=$(jq -r '.tool_input.file_path'); case \&quot;$f\&quot; in *.py) black \&quot;$f\&quot; ;; esac&quot;
+          }
+        ]
+      }
+    ]
+  }
+}</code></pre>
+<blockquote><p lang="vi">File bị sửa bằng lệnh shell (như <code>sed</code>) <strong>không</strong> kích hoạt hook matcher <code>Edit|Write</code>.</p></blockquote>
+<h3><span class="pair"><span class="en" lang="en">Blocking with PreToolUse</span> <span class="vi" lang="vi">Chặn hành động</span></span></h3>
+<p lang="vi">Hook nhận tên tool và input dạng JSON qua <strong>stdin</strong>.</p>
+<table role="table" class="two"><thead role="rowgroup"><tr role="row" class="pair"><th role="columnheader" scope="col">Exit code</th><th role="columnheader" scope="col" class="en" lang="en">EN</th><th role="columnheader" scope="col" class="vi" lang="vi">VI</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row" class="pair"><td role="cell"><code>0</code></td><td role="cell" class="en" lang="en">Proceed</td><td role="cell" class="vi" lang="vi">Cho chạy bình thường</td></tr>
+<tr role="row" class="pair"><td role="cell"><code>2</code></td><td role="cell" class="en" lang="en">Block; stderr goes back to Claude</td><td role="cell" class="vi" lang="vi"><strong>Chặn</strong>; thông báo lỗi gửi lại Claude để nó điều chỉnh</td></tr>
+<tr role="row" class="pair"><td role="cell">Khác</td><td role="cell" class="en" lang="en">Non-blocking error</td><td role="cell" class="vi" lang="vi">Báo lỗi cho bạn nhưng <strong>không chặn</strong></td></tr>
+</tbody></table>
+<blockquote><p lang="vi">Bẫy hay nhớ nhầm: muốn chặn phải là <strong>exit 2</strong>, không phải exit 1.</p></blockquote>
+<h3><span class="pair"><span class="en" lang="en">Sharing</span> <span class="vi" lang="vi">Chia sẻ với team</span></span></h3>
+<div class="pair"><div class="en" lang="en">Project hooks in <code>.claude/settings.json</code> can be committed. Use <code>CLAUDE_PROJECT_DIR</code> to reference scripts.</div><div class="vi" lang="vi">Commit file để cả team dùng chung. Trỏ tới script bằng biến <code>CLAUDE_PROJECT_DIR</code> để vẫn đúng khi Claude đổi thư mục.</div></div>
+<div class="pair"><div class="en" lang="en">Start sessions at the project root, or project settings may be silently skipped.</div><div class="vi" lang="vi">Trong terminal, hãy mở phiên ở <strong>thư mục gốc</strong> dự án. Claude Code không tìm settings ở thư mục cha, nên hook có thể bị bỏ qua mà không cảnh báo.</div></div>
+<div class="recap"><h3>Recap</h3>
+<div class="pair"><div class="en" lang="en">If something must happen every time, don't put it in a prompt; put it in a hook.</div><div class="vi" lang="vi">Việc <strong>bắt buộc</strong> phải xảy ra thì dùng hook, đừng chỉ viết trong prompt.</div></div>
+</div>
+<div class="desk"><label for="note-ch-12"><span class="ui-vi" lang="vi">Ghi chú của bạn</span><span class="ui-en" lang="en">Your notes</span></label>
+<textarea id="note-ch-12" data-note="ch-12" rows="4"></textarea>
+<button class="btn" type="button" data-done="ch-12" aria-pressed="false"><span class="ui-vi" lang="vi">Đã học xong bài này</span><span class="ui-en" lang="en">Chapter learned</span></button></div>
+</section>
+<section id="cheatsheet" aria-labelledby="h-cheatsheet">
+<h2 id="h-cheatsheet"><span class="pair"><span class="en" lang="en">Cheat sheet</span> <span class="vi" lang="vi">Lệnh và phím tắt</span></span></h2>
+<table role="table"><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Lệnh / Phím</th><th role="columnheader" scope="col">Công dụng</th><th role="columnheader" scope="col">Bài</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell"><code>claude</code></td><td role="cell">Mở Claude Code tại thư mục hiện tại</td><td role="cell">3</td></tr>
+<tr role="row"><td role="cell"><code>claude --permission-mode plan</code></td><td role="cell">Mở ở plan mode</td><td role="cell">4</td></tr>
+<tr role="row"><td role="cell"><code>Shift+Tab</code></td><td role="cell">Chuyển permission mode</td><td role="cell">4</td></tr>
+<tr role="row"><td role="cell"><code>Ctrl/Cmd+Shift+P</code></td><td role="cell">Command palette trong VS Code</td><td role="cell">3</td></tr>
+<tr role="row"><td role="cell"><code>/compact</code></td><td role="cell">Tóm tắt context, làm tiếp</td><td role="cell">6</td></tr>
+<tr role="row"><td role="cell"><code>/clear</code></td><td role="cell">Xóa hội thoại, bắt đầu mới</td><td role="cell">6</td></tr>
+<tr role="row"><td role="cell"><code>/context</code></td><td role="cell">Xem context đang dùng</td><td role="cell">6</td></tr>
+<tr role="row"><td role="cell"><code>/autocompact</code></td><td role="cell">Xem ngưỡng tự compact</td><td role="cell">6</td></tr>
+<tr role="row"><td role="cell"><code>/diff</code></td><td role="cell">Xem thay đổi</td><td role="cell">7</td></tr>
+<tr role="row"><td role="cell"><code>/code-review [low|high]</code></td><td role="cell">Review code</td><td role="cell">7</td></tr>
+<tr role="row"><td role="cell"><code>/rewind</code> hoặc <code>Esc Esc</code></td><td role="cell">Hoàn tác</td><td role="cell">7</td></tr>
+<tr role="row"><td role="cell"><code>/init</code></td><td role="cell">Sinh CLAUDE.md</td><td role="cell">8</td></tr>
+<tr role="row"><td role="cell"><code>@file</code></td><td role="cell">Nhúng file vào CLAUDE.md</td><td role="cell">8</td></tr>
+<tr role="row"><td role="cell"><code>claude mcp add</code></td><td role="cell">Thêm MCP server</td><td role="cell">11</td></tr>
+<tr role="row"><td role="cell"><code>/mcp</code></td><td role="cell">Quản lý MCP server</td><td role="cell">11</td></tr>
+<tr role="row"><td role="cell"><code>/hooks</code></td><td role="cell">Xem hook đã cấu hình</td><td role="cell">12</td></tr>
+</tbody></table>
+<h3>Chọn công cụ nào?</h3>
+<table role="table"><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Bạn cần</th><th role="columnheader" scope="col">Dùng</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell">Claude luôn biết quy ước dự án</td><td role="cell">CLAUDE.md</td></tr>
+<tr role="row"><td role="cell">Quy trình lặp lại, nạp khi cần</td><td role="cell">Skill</td></tr>
+<tr role="row"><td role="cell">Việc tốn context, chỉ cần kết quả</td><td role="cell">Subagent</td></tr>
+<tr role="row"><td role="cell">Truy cập dịch vụ / dữ liệu ngoài</td><td role="cell">MCP</td></tr>
+<tr role="row"><td role="cell">Bảo đảm việc gì đó luôn xảy ra hoặc bị chặn</td><td role="cell">Hook</td></tr>
+</tbody></table>
+</section>
+<section id="pairs" aria-labelledby="h-pairs">
+<h2 id="h-pairs"><span class="pair"><span class="en" lang="en">Confusing pairs</span> <span class="vi" lang="vi">Các cặp dễ nhầm</span></span></h2>
+<table role="table" class="two"><thead role="rowgroup"><tr role="row" class="pair"><th role="columnheader" scope="col">Cặp</th><th role="columnheader" scope="col" class="en" lang="en">EN</th><th role="columnheader" scope="col" class="vi" lang="vi">VI</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row" class="pair"><td role="cell"><code>/compact</code> vs <code>/clear</code></td><td role="cell" class="en" lang="en">Summarize and continue vs start empty</td><td role="cell" class="vi" lang="vi">Tóm tắt rồi làm tiếp / xóa sạch để làm việc mới</td></tr>
+<tr role="row" class="pair"><td role="cell"><code>/context</code> vs <code>/autocompact</code></td><td role="cell" class="en" lang="en">What fills the window vs when compaction starts</td><td role="cell" class="vi" lang="vi">Cái gì đang chiếm chỗ / khi nào tự compact</td></tr>
+<tr role="row" class="pair"><td role="cell"><code>/diff</code> vs <code>/code-review</code></td><td role="cell" class="en" lang="en">You read the change vs Claude reviews it</td><td role="cell" class="vi" lang="vi">Bạn tự đọc / Claude review</td></tr>
+<tr role="row" class="pair"><td role="cell"><code>/code-review</code> vs Claude Code Review</td><td role="cell" class="en" lang="en">Command in your session vs team product on GitHub PRs</td><td role="cell" class="vi" lang="vi">Lệnh trong phiên của bạn / sản phẩm cho team, nhận xét trên pull request</td></tr>
+<tr role="row" class="pair"><td role="cell">Accept edits vs Auto</td><td role="cell" class="en" lang="en">Auto-approves edits and file commands vs a classifier screens actions</td><td role="cell" class="vi" lang="vi">Tự duyệt sửa file và lệnh file / bộ phân loại kiểm tra hành động</td></tr>
+<tr role="row" class="pair"><td role="cell">Plan mode vs Explore subagent</td><td role="cell" class="en" lang="en">Plan a change vs get an overview</td><td role="cell" class="vi" lang="vi">Lập kế hoạch để sửa / chỉ để hiểu codebase</td></tr>
+<tr role="row" class="pair"><td role="cell">CLAUDE.md vs Hook</td><td role="cell" class="en" lang="en">Usually followed vs always runs</td><td role="cell" class="vi" lang="vi">Thường được làm theo / chắc chắn chạy</td></tr>
+<tr role="row" class="pair"><td role="cell">Skill vs Subagent</td><td role="cell" class="en" lang="en">Instructions loaded into a context vs a separate context doing work</td><td role="cell" class="vi" lang="vi">Hướng dẫn được nạp khi cần / một context riêng đi làm việc</td></tr>
+<tr role="row" class="pair"><td role="cell">MCP vs Skill</td><td role="cell" class="en" lang="en">Gives the ability vs teaches how to use it</td><td role="cell" class="vi" lang="vi">Cung cấp khả năng / dạy cách dùng</td></tr>
+<tr role="row" class="pair"><td role="cell">Exit <code>1</code> vs exit <code>2</code> in <code>PreToolUse</code></td><td role="cell" class="en" lang="en">Reports an error vs blocks</td><td role="cell" class="vi" lang="vi">Chỉ báo lỗi / chặn</td></tr>
+<tr role="row" class="pair"><td role="cell"><code>PostToolUse</code> vs <code>PostToolUseFailure</code></td><td role="cell" class="en" lang="en">After success vs after failure</td><td role="cell" class="vi" lang="vi">Sau khi thành công / sau khi thất bại</td></tr>
+</tbody></table>
+</section>
+<section id="glossary" aria-labelledby="h-glossary">
+<h2 id="h-glossary"><span class="pair"><span class="en" lang="en">Glossary</span> <span class="vi" lang="vi">Bảng thuật ngữ</span></span></h2>
+<table role="table" class="two"><thead role="rowgroup"><tr role="row" class="pair"><th role="columnheader" scope="col" class="en" lang="en">English</th><th role="columnheader" scope="col" class="vi" lang="vi">Tiếng Việt</th><th role="columnheader" scope="col">Giải thích ngắn</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row" class="pair"><td role="cell" class="en" lang="en">Agent</td><td role="cell" class="vi" lang="vi">Tác tử</td><td role="cell">LLM chạy vòng lặp, biết hành động để đạt mục tiêu</td></tr>
+<tr role="row" class="pair"><td role="cell" class="en" lang="en">Agentic loop</td><td role="cell" class="vi" lang="vi">Vòng lặp tác tử</td><td role="cell">Thu thập → hành động → kiểm chứng</td></tr>
+<tr role="row" class="pair"><td role="cell" class="en" lang="en">Codebase</td><td role="cell" class="vi" lang="vi">Mã nguồn dự án</td><td role="cell">Toàn bộ code của dự án</td></tr>
+<tr role="row" class="pair"><td role="cell" class="en" lang="en">Context window</td><td role="cell" class="vi" lang="vi">Cửa sổ ngữ cảnh</td><td role="cell">Trí nhớ làm việc có giới hạn</td></tr>
+<tr role="row" class="pair"><td role="cell" class="en" lang="en">Compaction</td><td role="cell" class="vi" lang="vi">Nén ngữ cảnh</td><td role="cell">Tóm tắt để lấy lại chỗ trống</td></tr>
+<tr role="row" class="pair"><td role="cell" class="en" lang="en">Tool</td><td role="cell" class="vi" lang="vi">Công cụ</td><td role="cell">Khả năng hành động: đọc file, chạy lệnh</td></tr>
+<tr role="row" class="pair"><td role="cell" class="en" lang="en">Permission mode</td><td role="cell" class="vi" lang="vi">Chế độ quyền</td><td role="cell">Mức tự chủ của Claude</td></tr>
+<tr role="row" class="pair"><td role="cell" class="en" lang="en">Classifier</td><td role="cell" class="vi" lang="vi">Bộ phân loại</td><td role="cell">Kiểm tra an toàn trong auto mode</td></tr>
+<tr role="row" class="pair"><td role="cell" class="en" lang="en">Diff</td><td role="cell" class="vi" lang="vi">Phần khác biệt</td><td role="cell">Dòng thêm và xóa</td></tr>
+<tr role="row" class="pair"><td role="cell" class="en" lang="en">Commit</td><td role="cell" class="vi" lang="vi">Ghi nhận thay đổi</td><td role="cell">Lưu một mốc trong git</td></tr>
+<tr role="row" class="pair"><td role="cell" class="en" lang="en">Over-engineer</td><td role="cell" class="vi" lang="vi">Làm quá phức tạp</td><td role="cell">Giải pháp cầu kỳ hơn cần thiết</td></tr>
+<tr role="row" class="pair"><td role="cell" class="en" lang="en">False positive</td><td role="cell" class="vi" lang="vi">Báo đúng giả</td><td role="cell">Test qua dù code sai</td></tr>
+<tr role="row" class="pair"><td role="cell" class="en" lang="en">Frontmatter</td><td role="cell" class="vi" lang="vi">Phần khai báo đầu file</td><td role="cell">Khối YAML giữa hai dòng <code>---</code></td></tr>
+<tr role="row" class="pair"><td role="cell" class="en" lang="en">Deterministic</td><td role="cell" class="vi" lang="vi">Tất định</td><td role="cell">Cùng sự kiện thì luôn chạy</td></tr>
+<tr role="row" class="pair"><td role="cell" class="en" lang="en">Matcher</td><td role="cell" class="vi" lang="vi">Bộ lọc</td><td role="cell">Chọn tool nào kích hoạt hook</td></tr>
+<tr role="row" class="pair"><td role="cell" class="en" lang="en">Scope</td><td role="cell" class="vi" lang="vi">Phạm vi</td><td role="cell">Ai và ở đâu dùng được</td></tr>
+<tr role="row" class="pair"><td role="cell" class="en" lang="en">Stdin / stderr</td><td role="cell" class="vi" lang="vi">Đầu vào chuẩn / luồng lỗi</td><td role="cell">Kênh trao đổi của hook</td></tr>
+<tr role="row" class="pair"><td role="cell" class="en" lang="en">System prompt</td><td role="cell" class="vi" lang="vi">Chỉ dẫn hệ thống</td><td role="cell">Hướng dẫn nền định hình cách một agent làm việc</td></tr>
+<tr role="row" class="pair"><td role="cell" class="en" lang="en">Transcript</td><td role="cell" class="vi" lang="vi">Bản ghi phiên</td><td role="cell">Toàn bộ diễn biến hội thoại được lưu lại</td></tr>
+<tr role="row" class="pair"><td role="cell" class="en" lang="en">Surface</td><td role="cell" class="vi" lang="vi">Môi trường sử dụng</td><td role="cell">Terminal, IDE, Desktop, web</td></tr>
+<tr role="row" class="pair"><td role="cell" class="en" lang="en">Course-correct</td><td role="cell" class="vi" lang="vi">Chỉnh hướng</td><td role="cell">Sửa hướng đi của Claude giữa chừng</td></tr>
+</tbody></table>
+</section>
+<section id="selftest" aria-labelledby="h-selftest">
+<h2 id="h-selftest"><span class="pair"><span class="en" lang="en">Self-test</span> <span class="vi" lang="vi">Câu hỏi tự kiểm tra</span></span></h2>
+<blockquote><p lang="vi">Tự soạn để ôn tập.</p></blockquote>
+<div class="q" id="q-1"><div class="ask"><span>1.</span><div><span class="pair"><span class="en" lang="en">What makes Claude Code different from Claude.ai?</span> <span class="vi" lang="vi">Khác biệt chính?</span></span></div></div>
+<details><summary>Đáp án</summary><div class="ans"><span class="pair"><span class="en" lang="en">It is an agent with direct access to files and the terminal.</span> <span class="vi" lang="vi">Là agent, truy cập trực tiếp file và terminal.</span></span></div>
+<div class="grade"><button class="btn" type="button" data-q="1" data-grade="ok" aria-pressed="false"><span class="ui-vi" lang="vi">Nhớ rồi</span><span class="ui-en" lang="en">Got it</span></button><button class="btn" type="button" data-q="1" data-grade="again" aria-pressed="false"><span class="ui-vi" lang="vi">Cần ôn lại</span><span class="ui-en" lang="en">Review again</span></button></div></details></div>
+<div class="q" id="q-2"><div class="ask"><span>2.</span><div><span class="pair"><span class="en" lang="en">What are the steps of the agentic loop?</span> <span class="vi" lang="vi">Các bước của vòng lặp agent?</span></span></div></div>
+<details><summary>Đáp án</summary><div class="ans"><span class="pair"><span class="en" lang="en">Gather context → take action → verify → repeat until done.</span> <span class="vi" lang="vi">Thu thập ngữ cảnh → hành động → kiểm chứng → lặp đến khi đạt.</span></span></div>
+<div class="grade"><button class="btn" type="button" data-q="2" data-grade="ok" aria-pressed="false"><span class="ui-vi" lang="vi">Nhớ rồi</span><span class="ui-en" lang="en">Got it</span></button><button class="btn" type="button" data-q="2" data-grade="again" aria-pressed="false"><span class="ui-vi" lang="vi">Cần ôn lại</span><span class="ui-en" lang="en">Review again</span></button></div></details></div>
+<div class="q" id="q-3"><div class="ask"><span>3.</span><div><span class="pair"><span class="en" lang="en">Which key cycles permission modes?</span> <span class="vi" lang="vi">Phím nào đổi chế độ quyền?</span></span></div></div>
+<details><summary>Đáp án</summary><div class="ans"><code>Shift+Tab</code>.</div>
+<div class="grade"><button class="btn" type="button" data-q="3" data-grade="ok" aria-pressed="false"><span class="ui-vi" lang="vi">Nhớ rồi</span><span class="ui-en" lang="en">Got it</span></button><button class="btn" type="button" data-q="3" data-grade="again" aria-pressed="false"><span class="ui-vi" lang="vi">Cần ôn lại</span><span class="ui-en" lang="en">Review again</span></button></div></details></div>
+<div class="q" id="q-4"><div class="ask"><span>4.</span><div><span class="pair"><span class="en" lang="en">What are the four workflow steps, and where is it cheapest to course-correct?</span> <span class="vi" lang="vi">Bốn bước, và sửa hướng lúc nào rẻ nhất?</span></span></div></div>
+<details><summary>Đáp án</summary><div class="ans"><span class="pair"><span class="en" lang="en">Explore → Plan → Code → Commit; at the plan stage.</span> <span class="vi" lang="vi">Ở bước Plan, trước khi viết code.</span></span></div>
+<div class="grade"><button class="btn" type="button" data-q="4" data-grade="ok" aria-pressed="false"><span class="ui-vi" lang="vi">Nhớ rồi</span><span class="ui-en" lang="en">Got it</span></button><button class="btn" type="button" data-q="4" data-grade="again" aria-pressed="false"><span class="ui-vi" lang="vi">Cần ôn lại</span><span class="ui-en" lang="en">Review again</span></button></div></details></div>
+<div class="q" id="q-5"><div class="ask"><span>5.</span><div><span lang="en">You're still on the same feature and context is nearly full. <code>/compact</code> or <code>/clear</code>?</span></div></div>
+<details><summary>Đáp án</summary><div class="ans"><span class="pair"><span class="en" lang="en"><code>/compact</code>. Use <code>/clear</code> for new work.</span> <span class="vi" lang="vi"><code>/clear</code> dành cho việc mới.</span></span></div>
+<div class="grade"><button class="btn" type="button" data-q="5" data-grade="ok" aria-pressed="false"><span class="ui-vi" lang="vi">Nhớ rồi</span><span class="ui-en" lang="en">Got it</span></button><button class="btn" type="button" data-q="5" data-grade="again" aria-pressed="false"><span class="ui-vi" lang="vi">Cần ôn lại</span><span class="ui-en" lang="en">Review again</span></button></div></details></div>
+<div class="q" id="q-6"><div class="ask"><span>6.</span><div><span class="pair"><span class="en" lang="en">Why review from a clean context?</span> <span class="vi" lang="vi">Vì sao review bằng context sạch?</span></span></div></div>
+<details><summary>Đáp án</summary><div class="ans"><span class="pair"><span class="en" lang="en">The writing session carries its own assumptions.</span> <span class="vi" lang="vi">Phiên viết code mang sẵn giả định của nó.</span></span></div>
+<div class="grade"><button class="btn" type="button" data-q="6" data-grade="ok" aria-pressed="false"><span class="ui-vi" lang="vi">Nhớ rồi</span><span class="ui-en" lang="en">Got it</span></button><button class="btn" type="button" data-q="6" data-grade="again" aria-pressed="false"><span class="ui-vi" lang="vi">Cần ôn lại</span><span class="ui-en" lang="en">Review again</span></button></div></details></div>
+<div class="q" id="q-7"><div class="ask"><span>7.</span><div><span lang="en">Does <code>/rewind</code> undo a package installed by a shell command?</span></div></div>
+<details><summary>Đáp án</summary><div class="ans"><span class="pair"><span class="en" lang="en">No, it doesn't roll back files changed only by shell commands.</span> <span class="vi" lang="vi">Không.</span></span></div>
+<div class="grade"><button class="btn" type="button" data-q="7" data-grade="ok" aria-pressed="false"><span class="ui-vi" lang="vi">Nhớ rồi</span><span class="ui-en" lang="en">Got it</span></button><button class="btn" type="button" data-q="7" data-grade="again" aria-pressed="false"><span class="ui-vi" lang="vi">Cần ôn lại</span><span class="ui-en" lang="en">Review again</span></button></div></details></div>
+<div class="q" id="q-8"><div class="ask"><span>8.</span><div><span class="pair"><span class="en" lang="en">Where should a rule you keep repeating go?</span> <span class="vi" lang="vi">Quy tắc hay phải nhắc nên để đâu?</span></span></div></div>
+<details><summary>Đáp án</summary><div class="ans"><span class="pair"><span class="en" lang="en">CLAUDE.md. Use a hook if it must be guaranteed.</span> <span class="vi" lang="vi">CLAUDE.md; nếu bắt buộc thì dùng hook.</span></span></div>
+<div class="grade"><button class="btn" type="button" data-q="8" data-grade="ok" aria-pressed="false"><span class="ui-vi" lang="vi">Nhớ rồi</span><span class="ui-en" lang="en">Got it</span></button><button class="btn" type="button" data-q="8" data-grade="again" aria-pressed="false"><span class="ui-vi" lang="vi">Cần ôn lại</span><span class="ui-en" lang="en">Review again</span></button></div></details></div>
+<div class="q" id="q-9"><div class="ask"><span>9.</span><div><span class="pair"><span class="en" lang="en">Why do subagents save context?</span> <span class="vi" lang="vi">Vì sao subagent tiết kiệm context?</span></span></div></div>
+<details><summary>Đáp án</summary><div class="ans"><span class="pair"><span class="en" lang="en">They work in their own window and return only a summary.</span> <span class="vi" lang="vi">Làm trong context riêng, chỉ trả tóm tắt.</span></span></div>
+<div class="grade"><button class="btn" type="button" data-q="9" data-grade="ok" aria-pressed="false"><span class="ui-vi" lang="vi">Nhớ rồi</span><span class="ui-en" lang="en">Got it</span></button><button class="btn" type="button" data-q="9" data-grade="again" aria-pressed="false"><span class="ui-vi" lang="vi">Cần ôn lại</span><span class="ui-en" lang="en">Review again</span></button></div></details></div>
+<div class="q" id="q-10"><div class="ask"><span>10.</span><div><span class="pair"><span class="en" lang="en">When is a skill's body loaded?</span> <span class="vi" lang="vi">Nội dung skill được nạp khi nào?</span></span></div></div>
+<details><summary>Đáp án</summary><div class="ans"><span class="pair"><span class="en" lang="en">Only when used (but in full when preloaded into a subagent).</span> <span class="vi" lang="vi">Khi được dùng; riêng skill nạp sẵn cho subagent thì nạp toàn bộ.</span></span></div>
+<div class="grade"><button class="btn" type="button" data-q="10" data-grade="ok" aria-pressed="false"><span class="ui-vi" lang="vi">Nhớ rồi</span><span class="ui-en" lang="en">Got it</span></button><button class="btn" type="button" data-q="10" data-grade="again" aria-pressed="false"><span class="ui-vi" lang="vi">Cần ôn lại</span><span class="ui-en" lang="en">Review again</span></button></div></details></div>
+<div class="q" id="q-11"><div class="ask"><span>11.</span><div><span class="pair"><span class="en" lang="en">How do you share MCP servers with your team?</span> <span class="vi" lang="vi">Chia sẻ MCP server thế nào?</span></span></div></div>
+<details><summary>Đáp án</summary><div class="ans"><span class="pair"><span class="en" lang="en">Project scope with a committed <code>.mcp.json</code>.</span> <span class="vi" lang="vi">Scope Project, commit <code>.mcp.json</code>.</span></span></div>
+<div class="grade"><button class="btn" type="button" data-q="11" data-grade="ok" aria-pressed="false"><span class="ui-vi" lang="vi">Nhớ rồi</span><span class="ui-en" lang="en">Got it</span></button><button class="btn" type="button" data-q="11" data-grade="again" aria-pressed="false"><span class="ui-vi" lang="vi">Cần ôn lại</span><span class="ui-en" lang="en">Review again</span></button></div></details></div>
+<div class="q" id="q-12"><div class="ask"><span>12.</span><div><span lang="en">Which exit code blocks a tool call in <code>PreToolUse</code>?</span></div></div>
+<details><summary>Đáp án</summary><div class="ans"><code>2</code>.</div>
+<div class="grade"><button class="btn" type="button" data-q="12" data-grade="ok" aria-pressed="false"><span class="ui-vi" lang="vi">Nhớ rồi</span><span class="ui-en" lang="en">Got it</span></button><button class="btn" type="button" data-q="12" data-grade="again" aria-pressed="false"><span class="ui-vi" lang="vi">Cần ôn lại</span><span class="ui-en" lang="en">Review again</span></button></div></details></div>
+<h3><span class="pair"><span class="en" lang="en">Scenario questions</span> <span class="vi" lang="vi">Câu hỏi tình huống</span></span></h3>
+<div class="q" id="q-13"><div class="ask"><span>13.</span><div><span class="pair"><span class="en" lang="en">Which permission mode do new terminal and VS Code sessions start in?</span> <span class="vi" lang="vi">Phiên terminal và VS Code mới mặc định ở chế độ nào?</span></span></div></div>
+<details><summary>Đáp án</summary><div class="ans"><span class="pair"><span class="en" lang="en">Auto mode, unless a setting picks another mode or it is unavailable.</span> <span class="vi" lang="vi">Auto mode, trừ khi settings chọn khác hoặc không khả dụng.</span></span></div>
+<div class="grade"><button class="btn" type="button" data-q="13" data-grade="ok" aria-pressed="false"><span class="ui-vi" lang="vi">Nhớ rồi</span><span class="ui-en" lang="en">Got it</span></button><button class="btn" type="button" data-q="13" data-grade="again" aria-pressed="false"><span class="ui-vi" lang="vi">Cần ôn lại</span><span class="ui-en" lang="en">Review again</span></button></div></details></div>
+<div class="q" id="q-14"><div class="ask"><span>14.</span><div><span class="pair"><span class="en" lang="en">In Accept edits mode on your computer, does <code>npm test</code> run without asking?</span> <span class="vi" lang="vi">Ở Accept edits trên máy bạn, <code>npm test</code> có chạy không hỏi?</span></span></div></div>
+<details><summary>Đáp án</summary><div class="ans"><span class="pair"><span class="en" lang="en">Not by default. Only edits and common filesystem commands such as <code>mkdir</code>, <code>cp</code>, <code>rm</code> are auto-approved.</span> <span class="vi" lang="vi">Mặc định là không. Chỉ sửa file và lệnh file phổ biến được tự duyệt.</span></span></div>
+<div class="grade"><button class="btn" type="button" data-q="14" data-grade="ok" aria-pressed="false"><span class="ui-vi" lang="vi">Nhớ rồi</span><span class="ui-en" lang="en">Got it</span></button><button class="btn" type="button" data-q="14" data-grade="again" aria-pressed="false"><span class="ui-vi" lang="vi">Cần ôn lại</span><span class="ui-en" lang="en">Review again</span></button></div></details></div>
+<div class="q" id="q-15"><div class="ask"><span>15.</span><div><span class="pair"><span class="en" lang="en">Does plan mode guarantee that no file changes?</span> <span class="vi" lang="vi">Plan mode có bảo đảm không file nào bị đổi?</span></span></div></div>
+<details><summary>Đáp án</summary><div class="ans"><span class="pair"><span class="en" lang="en">No. Commands run while planning can still change files.</span> <span class="vi" lang="vi">Không. Lệnh chạy lúc lập kế hoạch vẫn có thể đổi file.</span></span></div>
+<div class="grade"><button class="btn" type="button" data-q="15" data-grade="ok" aria-pressed="false"><span class="ui-vi" lang="vi">Nhớ rồi</span><span class="ui-en" lang="en">Got it</span></button><button class="btn" type="button" data-q="15" data-grade="again" aria-pressed="false"><span class="ui-vi" lang="vi">Cần ôn lại</span><span class="ui-en" lang="en">Review again</span></button></div></details></div>
+<div class="q" id="q-16"><div class="ask"><span>16.</span><div><span class="pair"><span class="en" lang="en">Why can a vague prompt cost more context than a detailed one?</span> <span class="vi" lang="vi">Vì sao prompt mơ hồ có thể tốn context hơn?</span></span></div></div>
+<details><summary>Đáp án</summary><div class="ans"><span class="pair"><span class="en" lang="en">Claude has to explore and reason more to fill the gaps.</span> <span class="vi" lang="vi">Claude phải tự tìm hiểu và suy luận nhiều hơn để bù chỗ thiếu.</span></span></div>
+<div class="grade"><button class="btn" type="button" data-q="16" data-grade="ok" aria-pressed="false"><span class="ui-vi" lang="vi">Nhớ rồi</span><span class="ui-en" lang="en">Got it</span></button><button class="btn" type="button" data-q="16" data-grade="again" aria-pressed="false"><span class="ui-vi" lang="vi">Cần ôn lại</span><span class="ui-en" lang="en">Review again</span></button></div></details></div>
+<div class="q" id="q-17"><div class="ask"><span>17.</span><div><span class="pair"><span class="en" lang="en">All tests pass after a change. Name two things to check in the diff anyway.</span> <span class="vi" lang="vi">Test đều qua, vẫn cần soi gì trong diff? Nêu hai điều.</span></span></div></div>
+<details><summary>Đáp án</summary><div class="ans"><span class="pair"><span class="en" lang="en">Skipped or loosened tests; unrequested changes; new packages or hard-coded values (any two).</span> <span class="vi" lang="vi">Test bị skip hoặc nới lỏng; thay đổi ngoài yêu cầu; package mới hoặc giá trị viết cứng.</span></span></div>
+<div class="grade"><button class="btn" type="button" data-q="17" data-grade="ok" aria-pressed="false"><span class="ui-vi" lang="vi">Nhớ rồi</span><span class="ui-en" lang="en">Got it</span></button><button class="btn" type="button" data-q="17" data-grade="again" aria-pressed="false"><span class="ui-vi" lang="vi">Cần ôn lại</span><span class="ui-en" lang="en">Review again</span></button></div></details></div>
+<div class="q" id="q-18"><div class="ask"><span>18.</span><div><span class="pair"><span class="en" lang="en">In the desktop app, what do you do before <code>/code-review</code> for a clean context?</span> <span class="vi" lang="vi">Trên Desktop, làm gì trước <code>/code-review</code> để có context sạch?</span></span></div></div>
+<details><summary>Đáp án</summary><div class="ans"><span class="pair"><span class="en" lang="en">Run <code>/clear</code>. File changes stay, but you may not be able to rewind them.</span> <span class="vi" lang="vi">Chạy <code>/clear</code>. Thay đổi file vẫn còn nhưng có thể không rewind được nữa.</span></span></div>
+<div class="grade"><button class="btn" type="button" data-q="18" data-grade="ok" aria-pressed="false"><span class="ui-vi" lang="vi">Nhớ rồi</span><span class="ui-en" lang="en">Got it</span></button><button class="btn" type="button" data-q="18" data-grade="again" aria-pressed="false"><span class="ui-vi" lang="vi">Cần ôn lại</span><span class="ui-en" lang="en">Review again</span></button></div></details></div>
+<div class="q" id="q-19"><div class="ask"><span>19.</span><div><span class="pair"><span class="en" lang="en">Which file is read if a project has AGENTS.md but no CLAUDE.md or CLAUDE.local.md?</span> <span class="vi" lang="vi">Dự án có AGENTS.md mà không có CLAUDE.md hay CLAUDE.local.md thì đọc gì?</span></span></div></div>
+<details><summary>Đáp án</summary><div class="ans"><span class="pair"><span class="en" lang="en">AGENTS.md, by default.</span> <span class="vi" lang="vi">Mặc định đọc AGENTS.md.</span></span></div>
+<div class="grade"><button class="btn" type="button" data-q="19" data-grade="ok" aria-pressed="false"><span class="ui-vi" lang="vi">Nhớ rồi</span><span class="ui-en" lang="en">Got it</span></button><button class="btn" type="button" data-q="19" data-grade="again" aria-pressed="false"><span class="ui-vi" lang="vi">Cần ôn lại</span><span class="ui-en" lang="en">Review again</span></button></div></details></div>
+<div class="q" id="q-20"><div class="ask"><span>20.</span><div><span class="pair"><span class="en" lang="en">Name the three built-in subagents mentioned in the course.</span> <span class="vi" lang="vi">Kể ba subagent có sẵn được khóa học nhắc tới.</span></span></div></div>
+<details><summary>Đáp án</summary><div class="ans"><span class="pair"><span class="en" lang="en">General-purpose, Explore, Plan.</span> <span class="vi" lang="vi">General-purpose, Explore, Plan.</span></span></div>
+<div class="grade"><button class="btn" type="button" data-q="20" data-grade="ok" aria-pressed="false"><span class="ui-vi" lang="vi">Nhớ rồi</span><span class="ui-en" lang="en">Got it</span></button><button class="btn" type="button" data-q="20" data-grade="again" aria-pressed="false"><span class="ui-vi" lang="vi">Cần ôn lại</span><span class="ui-en" lang="en">Review again</span></button></div></details></div>
+<div class="q" id="q-21"><div class="ask"><span>21.</span><div><span class="pair"><span class="en" lang="en">What is the trade-off of using a subagent?</span> <span class="vi" lang="vi">Dùng subagent thì đánh đổi điều gì?</span></span></div></div>
+<details><summary>Đáp án</summary><div class="ans"><span class="pair"><span class="en" lang="en">The main agent gets the answer but not how it was found.</span> <span class="vi" lang="vi">Phiên chính có đáp án nhưng không thấy quá trình tìm ra.</span></span></div>
+<div class="grade"><button class="btn" type="button" data-q="21" data-grade="ok" aria-pressed="false"><span class="ui-vi" lang="vi">Nhớ rồi</span><span class="ui-en" lang="en">Got it</span></button><button class="btn" type="button" data-q="21" data-grade="again" aria-pressed="false"><span class="ui-vi" lang="vi">Cần ôn lại</span><span class="ui-en" lang="en">Review again</span></button></div></details></div>
+<div class="q" id="q-22"><div class="ask"><span>22.</span><div><span class="pair"><span class="en" lang="en">How do you stop Claude from running a skill on its own?</span> <span class="vi" lang="vi">Làm sao để Claude không tự chạy một skill?</span></span></div></div>
+<details><summary>Đáp án</summary><div class="ans"><span class="pair"><span class="en" lang="en">Add <code>disable-model-invocation: true</code> to its frontmatter.</span> <span class="vi" lang="vi">Thêm <code>disable-model-invocation: true</code> vào frontmatter.</span></span></div>
+<div class="grade"><button class="btn" type="button" data-q="22" data-grade="ok" aria-pressed="false"><span class="ui-vi" lang="vi">Nhớ rồi</span><span class="ui-en" lang="en">Got it</span></button><button class="btn" type="button" data-q="22" data-grade="again" aria-pressed="false"><span class="ui-vi" lang="vi">Cần ôn lại</span><span class="ui-en" lang="en">Review again</span></button></div></details></div>
+<div class="q" id="q-23"><div class="ask"><span>23.</span><div><span class="pair"><span class="en" lang="en">Your MCP server is for remote services. HTTP or stdio?</span> <span class="vi" lang="vi">Server cho dịch vụ từ xa dùng HTTP hay stdio?</span></span></div></div>
+<details><summary>Đáp án</summary><div class="ans"><span class="pair"><span class="en" lang="en">HTTP. Stdio is for local processes.</span> <span class="vi" lang="vi">HTTP. Stdio dành cho tiến trình chạy trên máy.</span></span></div>
+<div class="grade"><button class="btn" type="button" data-q="23" data-grade="ok" aria-pressed="false"><span class="ui-vi" lang="vi">Nhớ rồi</span><span class="ui-en" lang="en">Got it</span></button><button class="btn" type="button" data-q="23" data-grade="again" aria-pressed="false"><span class="ui-vi" lang="vi">Cần ôn lại</span><span class="ui-en" lang="en">Review again</span></button></div></details></div>
+<div class="q" id="q-24"><div class="ask"><span>24.</span><div><span class="pair"><span class="en" lang="en">Claude edits a file with <code>sed</code>. Does your <code>Edit|Write</code> hook run?</span> <span class="vi" lang="vi">Claude sửa file bằng <code>sed</code>. Hook <code>Edit|Write</code> có chạy không?</span></span></div></div>
+<details><summary>Đáp án</summary><div class="ans"><span class="pair"><span class="en" lang="en">No. The file was changed by a shell command, not by the Edit or Write tool.</span> <span class="vi" lang="vi">Không. File bị đổi bởi lệnh shell, không qua tool Edit hay Write.</span></span></div>
+<div class="grade"><button class="btn" type="button" data-q="24" data-grade="ok" aria-pressed="false"><span class="ui-vi" lang="vi">Nhớ rồi</span><span class="ui-en" lang="en">Got it</span></button><button class="btn" type="button" data-q="24" data-grade="again" aria-pressed="false"><span class="ui-vi" lang="vi">Cần ôn lại</span><span class="ui-en" lang="en">Review again</span></button></div></details></div>
+<div class="q" id="q-25"><div class="ask"><span>25.</span><div><span class="pair"><span class="en" lang="en">You start Claude Code in a subfolder. What can happen to project hooks?</span> <span class="vi" lang="vi">Mở Claude Code ở thư mục con thì hook dự án có thể ra sao?</span></span></div></div>
+<details><summary>Đáp án</summary><div class="ans"><span class="pair"><span class="en" lang="en">The project <code>settings.json</code> in a parent folder is not found, so hooks are skipped without warning.</span> <span class="vi" lang="vi">Không tìm thấy <code>settings.json</code> ở thư mục cha, hook bị bỏ qua mà không cảnh báo.</span></span></div>
+<div class="grade"><button class="btn" type="button" data-q="25" data-grade="ok" aria-pressed="false"><span class="ui-vi" lang="vi">Nhớ rồi</span><span class="ui-en" lang="en">Got it</span></button><button class="btn" type="button" data-q="25" data-grade="again" aria-pressed="false"><span class="ui-vi" lang="vi">Cần ôn lại</span><span class="ui-en" lang="en">Review again</span></button></div></details></div>
+<button class="btn" type="button" id="redo"><span class="ui-vi" lang="vi">Xóa kết quả và làm lại</span><span class="ui-en" lang="en">Clear results and start over</span></button>
+</section>
+<section id="practice" aria-labelledby="h-practice">
+<h2 id="h-practice"><span class="pair"><span class="en" lang="en">Practice tasks</span> <span class="vi" lang="vi">Bài thực hành</span></span></h2>
+<p lang="vi">Làm trên một dự án thử, đã dùng git.</p>
+<table role="table" class="two"><thead role="rowgroup"><tr role="row" class="pair"><th role="columnheader" scope="col">#</th><th role="columnheader" scope="col" class="en" lang="en">EN</th><th role="columnheader" scope="col" class="vi" lang="vi">VI</th><th role="columnheader" scope="col">Bài</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row" class="pair"><td role="cell"><label class="check"><input type="checkbox" data-task="1" aria-label="Bài thực hành 1">1</label></td><td role="cell" class="en" lang="en">Start in plan mode and ask for one small change. Does the plan name the files you expected?</td><td role="cell" class="vi" lang="vi">Vào plan mode, yêu cầu một thay đổi nhỏ. Plan có nhắc đúng file bạn nghĩ tới?</td><td role="cell">4</td></tr>
+<tr role="row" class="pair"><td role="cell"><label class="check"><input type="checkbox" data-task="2" aria-label="Bài thực hành 2">2</label></td><td role="cell" class="en" lang="en">Run <code>/context</code>, then <code>/compact</code> or <code>/clear</code>, then <code>/context</code> again</td><td role="cell" class="vi" lang="vi">Chạy <code>/context</code>, rồi <code>/compact</code> hoặc <code>/clear</code>, rồi xem lại</td><td role="cell">6</td></tr>
+<tr role="row" class="pair"><td role="cell"><label class="check"><input type="checkbox" data-task="3" aria-label="Bài thực hành 3">3</label></td><td role="cell" class="en" lang="en">Make a change, read <code>/diff</code>, run <code>/code-review</code>, sort the findings</td><td role="cell" class="vi" lang="vi">Sửa code, đọc <code>/diff</code>, chạy <code>/code-review</code>, phân loại kết quả</td><td role="cell">7</td></tr>
+<tr role="row" class="pair"><td role="cell"><label class="check"><input type="checkbox" data-task="4" aria-label="Bài thực hành 4">4</label></td><td role="cell" class="en" lang="en">Run <code>/init</code>, cut lines a new teammate wouldn't need, add one rule you keep repeating, and test it in a new session</td><td role="cell" class="vi" lang="vi">Chạy <code>/init</code>, cắt dòng thừa, thêm một quy tắc hay phải nhắc, thử ở phiên mới</td><td role="cell">8</td></tr>
+<tr role="row" class="pair"><td role="cell"><label class="check"><input type="checkbox" data-task="5" aria-label="Bài thực hành 5">5</label></td><td role="cell" class="en" lang="en">Ask Claude to create a read-only <code>code-reviewer</code> subagent</td><td role="cell" class="vi" lang="vi">Nhờ Claude tạo subagent <code>code-reviewer</code> chỉ đọc</td><td role="cell">9</td></tr>
+<tr role="row" class="pair"><td role="cell"><label class="check"><input type="checkbox" data-task="6" aria-label="Bài thực hành 6">6</label></td><td role="cell" class="en" lang="en">Turn a procedure you repeat into a skill</td><td role="cell" class="vi" lang="vi">Đóng gói một quy trình hay lặp thành skill</td><td role="cell">10</td></tr>
+<tr role="row" class="pair"><td role="cell"><label class="check"><input type="checkbox" data-task="7" aria-label="Bài thực hành 7">7</label></td><td role="cell" class="en" lang="en">Add a formatting hook, edit a file, check that it ran</td><td role="cell" class="vi" lang="vi">Thêm hook format, sửa một file, kiểm tra hook đã chạy</td><td role="cell">12</td></tr>
+</tbody></table>
+</section>
+<section id="corrections" aria-labelledby="h-corrections">
+<h2 id="h-corrections"><span class="pair"><span class="en" lang="en">Video corrections</span> <span class="vi" lang="vi">Đính chính so với video</span></span></h2>
+<p lang="vi">Trang khóa học ghi chú rằng một số video đã cũ. <strong>Hãy theo cột bên phải.</strong></p>
+<table role="table"><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Video nói</th><th role="columnheader" scope="col">Hiện tại</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell">Mặc định Claude hỏi quyền</td><td role="cell">Phiên mới trên terminal và VS Code mặc định <strong>auto mode</strong> (trừ khi settings chọn khác hoặc không khả dụng)</td></tr>
+<tr role="row"><td role="cell">Mọi lệnh shell đều hỏi quyền</td><td role="cell">Một số lệnh không hỏi</td></tr>
+<tr role="row"><td role="cell">Auto Accept vẫn hỏi trước <strong>mọi</strong> lệnh</td><td role="cell">Các lệnh file phổ biến (<code>mkdir</code>, <code>cp</code>, <code>rm</code>) chạy không hỏi</td></tr>
+<tr role="row"><td role="cell">Plan mode chỉ dùng công cụ chỉ đọc</td><td role="cell">Không chỉ vậy; lệnh được bộ kiểm tra an toàn duyệt vẫn chạy</td></tr>
+<tr role="row"><td role="cell">Bấm &quot;approve&quot; để duyệt plan</td><td role="cell">Chọn một trong các tùy chọn <strong>&quot;Yes&quot;</strong></td></tr>
+<tr role="row"><td role="cell">Danh sách gói thiếu Ultra và Team</td><td role="cell">Cả hai đều dùng được Claude Code</td></tr>
+<tr role="row"><td role="cell">Compaction bắt đầu khi context đầy</td><td role="cell">Bắt đầu <strong>trước</strong> đó</td></tr>
+<tr role="row"><td role="cell">MCP nạp toàn bộ tool vào context; tool search chỉ bật khi quá 10%</td><td role="cell">Tool search <strong>bật sẵn</strong>; đầu phiên chỉ nạp tên tool và chỉ dẫn server</td></tr>
+<tr role="row"><td role="cell">Slash command chỉ chạy khi bạn gõ</td><td role="cell">Đã gộp vào skills; Claude cũng tự chạy được</td></tr>
+<tr role="row"><td role="cell">Subagent nhận hai đầu vào, hội thoại bị bỏ</td><td role="cell">Thường nạp nhiều hơn, và hội thoại <strong>được lưu</strong></td></tr>
+<tr role="row"><td role="cell">Hook chạy sau mọi lần sửa file, không ngoại lệ</td><td role="cell">Chạy khi đúng sự kiện xảy ra; sửa bằng <code>sed</code> không kích hoạt hook <code>Edit|Write</code></td></tr>
+<tr role="row"><td role="cell"><code>PostToolUse</code> chạy sau khi tool kết thúc</td><td role="cell">Chỉ chạy khi tool <strong>thành công</strong></td></tr>
+<tr role="row"><td role="cell">Quản lý hook trong menu <code>/hooks</code></td><td role="cell">Trong terminal, <code>/hooks</code> chỉ để xem</td></tr>
+</tbody></table>
+</section>
+<section id="next-steps" aria-labelledby="h-next-steps">
+<h2 id="h-next-steps"><span class="pair"><span class="en" lang="en">Next steps</span> <span class="vi" lang="vi">Học tiếp</span></span></h2>
+<table role="table" class="two"><thead role="rowgroup"><tr role="row" class="pair"><th role="columnheader" scope="col">Khóa / Course</th><th role="columnheader" scope="col" class="en" lang="en">EN</th><th role="columnheader" scope="col" class="vi" lang="vi">VI</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row" class="pair"><td role="cell"><a href="https://academy.claude.com/courses/introduction-to-subagents">Introduction to subagents</a></td><td role="cell" class="en" lang="en">Design reliable subagents with limited tools and structured output</td><td role="cell" class="vi" lang="vi">Thiết kế subagent tin cậy: giới hạn công cụ, định dạng đầu ra, khi nào nên dùng</td></tr>
+<tr role="row" class="pair"><td role="cell"><a href="https://academy.claude.com/courses/introduction-to-agent-skills">Introduction to agent skills</a></td><td role="cell" class="en" lang="en">Write, organize, share and debug skills</td><td role="cell" class="vi" lang="vi">Viết, tổ chức, chia sẻ và gỡ lỗi skill</td></tr>
+<tr role="row" class="pair"><td role="cell"><a href="https://academy.claude.com/courses/claude-code-in-action">Claude Code in Action</a></td><td role="cell" class="en" lang="en">Long hands-off sessions: steer, configure, automate, verify</td><td role="cell" class="vi" lang="vi">Phiên chạy dài, ít giám sát: lái hướng, cấu hình, tự động hóa, kiểm chứng</td></tr>
+</tbody></table>
+</section>
+</main>
+</div>
+<script>
+(function () {
+  var KEY = 'claude-code-101-study', root = document.documentElement;
+  var $ = function (s, r) { return Array.from((r || document).querySelectorAll(s)) };
+  var state;
+  function load() {
+    var s = null;
+    try { s = JSON.parse(localStorage.getItem(KEY)) } catch (e) { }
+    s = s && typeof s === 'object' ? s : {};
+    // Keyed by id, never by position, so later edits to the page keep old progress.
+    ['done', 'notes', 'quiz', 'tasks'].forEach(function (k) { if (!s[k] || typeof s[k] !== 'object') s[k] = {} });
+    return s;
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); document.getElementById('nosave').hidden = true }
+    catch (e) { document.getElementById('nosave').hidden = false }
+  }
+  function count(o, v) { return Object.keys(o).filter(function (k) { return o[k] === v }).length }
+
+  function render() {
+    $('[data-done]').forEach(function (b) {
+      var on = !!state.done[b.dataset.done];
+      b.setAttribute('aria-pressed', on);
+    });
+    $('.toc a[data-ch]').forEach(function (a) {
+      var on = !!state.done[a.dataset.ch];
+      a.classList.toggle('done', on);
+      a.querySelector('.box').setAttribute('aria-label', on ? 'Đã học' : 'Chưa học');
+    });
+    $('.map i').forEach(function (c) {
+      var d = c.dataset, g = d.q && state.quiz[d.q];
+      c.classList.toggle('on', !!(d.c && state.done[d.c]) || g === 'ok' || !!(d.t && state.tasks[d.t]));
+      c.classList.toggle('again', g === 'again');
+    });
+    $('[data-task]').forEach(function (i) { i.checked = !!state.tasks[i.dataset.task] });
+    $('[data-grade]').forEach(function (b) { b.setAttribute('aria-pressed', state.quiz[b.dataset.q] === b.dataset.grade) });
+    $('[data-note]').forEach(function (t) {
+      if (t !== document.activeElement) t.value = state.notes[t.dataset.note] || '';
+    });
+    var n = { ch: count(state.done, true), q: count(state.quiz, 'ok'), t: count(state.tasks, true) };
+    $('[data-n]').forEach(function (e) { e.textContent = n[e.dataset.n] });
+    $('[data-set-lang]').forEach(function (b) { b.setAttribute('aria-pressed', root.dataset.lang === b.dataset.setLang) });
+  }
+
+  function setLang(l) {
+    // Keep the line being read in place while the page changes height.
+    var mark = $('main h2, main h3, main div.pair, main tr, main .q, main pre').find(function (e) {
+      return e.getBoundingClientRect().top >= 60 && e.offsetParent;
+    });
+    var top = mark && mark.getBoundingClientRect().top, hold = scrollY > 200;
+    root.dataset.lang = state.lang = l;
+    save(); render();
+    if (mark && hold) scrollBy({ top: mark.getBoundingClientRect().top - top, behavior: 'instant' });
+  }
+
+  state = load();
+  render();
+
+  var toc = document.getElementById('toc'), menu = document.getElementById('menu');
+  function openToc(on) { toc.classList.toggle('open', on); menu.setAttribute('aria-expanded', on); document.body.style.overflow = on ? 'hidden' : '' }
+  menu.addEventListener('click', function () { openToc(!toc.classList.contains('open')) });
+  toc.addEventListener('click', function (e) { if (e.target.closest('a')) openToc(false) });
+  addEventListener('keydown', function (e) { if (e.key === 'Escape' && toc.classList.contains('open')) { openToc(false); menu.focus() } });
+  matchMedia('(min-width:961px)').addEventListener('change', function (e) { if (e.matches) openToc(false) });
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    var d = b.dataset;
+    if (d.setLang) return setLang(d.setLang);
+    if (d.done) { if (state.done[d.done]) delete state.done[d.done]; else state.done[d.done] = true }
+    else if (d.grade) { if (state.quiz[d.q] === d.grade) delete state.quiz[d.q]; else state.quiz[d.q] = d.grade }
+    else if (b.id === 'redo') { state.quiz = {}; $('.q details').forEach(function (x) { x.open = false }) }
+    else if (b.id === 'theme') root.dataset.theme = state.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    else return;
+    save(); render();
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target.dataset.task;
+    if (!t) return;
+    if (e.target.checked) state.tasks[t] = true; else delete state.tasks[t];
+    save(); render();
+  });
+  document.addEventListener('input', function (e) {
+    var n = e.target.dataset.note;
+    if (!n) return;
+    if (e.target.value) state.notes[n] = e.target.value; else delete state.notes[n];
+    save();
+  });
+  // Another tab saved: take its state so this tab does not overwrite it.
+  addEventListener('storage', function (e) { if (e.key === KEY) { state = load(); render() } });
+  matchMedia('(prefers-color-scheme:dark)').addEventListener('change', function (e) {
+    if (!state.theme) root.dataset.theme = e.matches ? 'dark' : 'light';
+  });
+
+  var links = $('.toc a'), last = null;
+  function spy() {
+    var cur = null;
+    links.forEach(function (a) {
+      var s = document.getElementById(a.hash.slice(1));
+      if (s && s.getBoundingClientRect().top <= 140) cur = a;
+    });
+    if (innerHeight + scrollY >= root.scrollHeight - 2) cur = links[links.length - 1];
+    if (cur === last) return;
+    last = cur;
+    if (cur && cur.offsetParent) {
+      // Scroll only the sidebar, so the reading position never moves.
+      var a = cur.getBoundingClientRect(), t = toc.getBoundingClientRect();
+      if (a.top < t.top || a.bottom > Math.min(t.bottom, innerHeight)) toc.scrollTop += a.top - t.top - toc.clientHeight / 3;
+    }
+    links.forEach(function (a) { if (a === cur) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current') });
+  }
+  var queued = false;
+  addEventListener('scroll', function () {
+    if (!queued) { queued = true; requestAnimationFrame(function () { queued = false; spy() }) }
+  }, { passive: true });
+  spy();
+})();
+</script>
+</body>
+</html>

@@ -1,32 +1,30 @@
 # anhvutt151.github.io
 
-Trang GitHub Pages cá nhân. Nội dung chính là [`course_role_dev/`](course_role_dev/): tài liệu tự học song ngữ Anh–Việt, có trang web tương tác để đọc và ôn tập.
+Trang GitHub Pages cá nhân. Nội dung chính là [`course_role_dev/`](course_role_dev/): tài liệu tự học song ngữ Anh–Việt về các khóa học của Anthropic, có trang web tương tác để đọc và ôn tập.
 
-## Tài liệu trong `course_role_dev`
+## Tài liệu
 
-### AI Capabilities and Limitations
+| Tài liệu | Đọc trực tuyến | Bản Markdown | Nguồn |
+| --- | --- | --- | --- |
+| AI Capabilities and Limitations | [mở trang](https://anhvutt151.github.io/course_role_dev/html/AI_Capabilities_and_Limitations.html) | [Markdown](course_role_dev/AI_Capabilities_and_Limitations.md) | [Claude Academy](https://academy.claude.com/courses/ai-capabilities-and-limitations) |
+| AI Fluency for Builders | [mở trang](https://anhvutt151.github.io/course_role_dev/html/AI%20Fluency%20for%20Builders%20%E2%80%93%20Study%20Guide.html) | [Markdown](course_role_dev/AI%20Fluency%20for%20Builders%20%E2%80%93%20Study%20Guide.md) | [Claude Academy](https://academy.claude.com/courses/ai-fluency-for-builders) |
+| Claude Code 101 | [mở trang](https://anhvutt151.github.io/course_role_dev/html/Claude%20Code%20101%20%E2%80%94%20Study%20Guide.html) | [Markdown](course_role_dev/Claude%20Code%20101%20%E2%80%94%20Study%20Guide.md) | [Claude Academy](https://academy.claude.com/courses/claude-code-101) |
+| Claude Platform 101 | [mở trang](https://anhvutt151.github.io/course_role_dev/html/Claude%20Platform%20101%20%E2%80%94%20Study%20Notes.html) | [Markdown](course_role_dev/Claude%20Platform%20101%20%E2%80%94%20Study%20Notes.md) | Anthropic Academy |
 
-Tài liệu giải thích đầu ra của AI tạo sinh từ đâu mà có, qua bốn thuộc tính: Next Token Prediction, Knowledge, Working Memory và Steerability. Mục đích là biết khi nào nên tin AI và khi nào cần kiểm chứng.
+## Cấu trúc
 
-- **Đọc trực tuyến:** [mở trang học](https://anhvutt151.github.io/course_role_dev/AI_Capabilities_and_Limitations.html)
-- **Trang web:** [AI_Capabilities_and_Limitations.html](course_role_dev/AI_Capabilities_and_Limitations.html)
-- **Bản Markdown gốc:** [AI_Capabilities_and_Limitations.md](course_role_dev/AI_Capabilities_and_Limitations.md)
+- `course_role_dev/*.md`: bản Markdown.
+- `course_role_dev/html/*.html`: trang học, mỗi trang là một file HTML.
 
 ## Trang học có gì
 
-- Ba chế độ hiển thị: Song ngữ, English, Tiếng Việt. Ở chế độ một ngôn ngữ, bấm vào câu để xem bản dịch.
-- Nút nghe câu tiếng Anh, với tốc độ thường và chậm. Giọng đọc phụ thuộc vào trình duyệt và máy.
-- Tìm kiếm trong tài liệu, gõ không dấu vẫn ra kết quả.
-- Câu tự kiểm tra và quiz có đáp án ẩn; câu nào cũng tự chấm được "Đã nắm" hoặc "Cần ôn lại".
-- 32 thẻ ghi nhớ thuật ngữ.
-- Checklist, ô ghi chú và tiến độ học.
-- Nền sáng và tối, dùng được trên điện thoại.
+Mỗi trang có chuyển đổi ngôn ngữ, câu tự kiểm tra, ô ghi chú và nền sáng/tối. Tính năng cụ thể khác nhau giữa các trang; ví dụ nút nghe câu tiếng Anh và ô tìm kiếm hiện chỉ có ở trang AI Capabilities and Limitations.
 
-Ghi chú và tiến độ lưu trong trình duyệt (`localStorage`), không gửi đi đâu và không đồng bộ giữa các máy. Xóa dữ liệu trình duyệt sẽ làm mất chúng.
+Ghi chú và tiến độ lưu trong trình duyệt (`localStorage`), không đồng bộ giữa các máy. Xóa dữ liệu trình duyệt sẽ làm mất chúng.
 
 ## Chạy trên máy
 
-Tải repo về rồi mở file `.html` bằng trình duyệt. Không cần cài đặt hay build. Trang tải phông chữ từ Google Fonts; khi không có mạng, trang dùng phông có sẵn của máy.
+Tải repo về rồi mở file trong `course_role_dev/html/` bằng trình duyệt. Không cần cài đặt hay build. Một số trang tải phông chữ từ Google Fonts; khi không có mạng, trang dùng phông có sẵn của máy.
 
 ## Chỉnh sửa nội dung
 
@@ -34,6 +32,8 @@ File `.html` không tự cập nhật theo file `.md`. Khi sửa nội dung, hã
 
 ## Nguồn và giấy phép
 
-Tài liệu trong `course_role_dev` tóm tắt và diễn giải lại khóa học [AI capabilities and limitations](https://academy.claude.com/courses/ai-capabilities-and-limitations) của Anthropic (Copyright 2026 Anthropic). Nội dung gốc xây dựng trên *AI Fluency Framework* của Prof. Rick Dakan (Ringling College of Art and Design) và Prof. Joseph Feller (University College Cork).
+Đây là tài liệu học tập cá nhân, không phải tài liệu chính thức của Anthropic. Nội dung khóa học thuộc bản quyền của Anthropic.
 
-Phát hành theo giấy phép [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/): phải ghi nguồn, không dùng cho mục đích thương mại, và chia sẻ lại theo cùng giấy phép.
+Hai tài liệu AI Capabilities and Limitations và AI Fluency for Builders dựa trên khóa học phát hành theo [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/): phải ghi nguồn, không dùng cho mục đích thương mại, và chia sẻ lại theo cùng giấy phép. Nội dung gốc xây dựng trên *AI Fluency Framework* của Prof. Rick Dakan (Ringling College of Art and Design) và Prof. Joseph Feller (University College Cork).
+
+Giấy phép trên không áp dụng cho các tài liệu còn lại.
