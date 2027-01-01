@@ -10,6 +10,10 @@ Trang GitHub Pages cá nhân. Nội dung chính là [`course_role_dev/`](course_
 | AI Fluency for Builders | [mở trang](https://anhvutt151.github.io/course_role_dev/html/AI%20Fluency%20for%20Builders%20%E2%80%93%20Study%20Guide.html) | [Markdown](course_role_dev/AI%20Fluency%20for%20Builders%20%E2%80%93%20Study%20Guide.md) | [Claude Academy](https://academy.claude.com/courses/ai-fluency-for-builders) |
 | Claude Code 101 | [mở trang](https://anhvutt151.github.io/course_role_dev/html/Claude%20Code%20101%20%E2%80%94%20Study%20Guide.html) | [Markdown](course_role_dev/Claude%20Code%20101%20%E2%80%94%20Study%20Guide.md) | [Claude Academy](https://academy.claude.com/courses/claude-code-101) |
 | Claude Platform 101 | [mở trang](https://anhvutt151.github.io/course_role_dev/html/Claude%20Platform%20101%20%E2%80%94%20Study%20Notes.html) | [Markdown](course_role_dev/Claude%20Platform%20101%20%E2%80%94%20Study%20Notes.md) | Anthropic Academy |
+| MSO Foundations | [mở trang](https://anhvutt151.github.io/course_role_dev/html/MSO%20Foundations%20%E2%80%94%20Study%20Guide.html) | [Markdown](course_role_dev/MSO%20Foundations%20%E2%80%94%20Study%20Guide.md) | [Anthropic Partner Academy](https://anthropic-partners.skilljar.com/path/claude-certified-developer-foundations/mso-foundations) |
+| Production-Grade Prompting, Agents & Tool Use | [mở trang](https://anhvutt151.github.io/course_role_dev/html/Production-Grade%20Prompting%2C%20Agents%20%26%20Tool%20Use%20%E2%80%94%20Study%20Guide.html) | [Markdown](course_role_dev/Production-Grade%20Prompting%2C%20Agents%20%26%20Tool%20Use%20%E2%80%94%20Study%20Guide.md) | [Anthropic Partner Academy](https://anthropic-partners.skilljar.com/path/claude-certified-developer-foundations/production-grade-prompting-agents-tool-use) |
+
+Ngoài ra có [ghi chú ngắn về MSO Foundations](course_role_dev/MSO_Foundations.md), chỉ có bản Markdown.
 
 ## Cấu trúc
 
